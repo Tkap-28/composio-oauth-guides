@@ -268,5 +268,200 @@
     "outcome": "corrected",
     "actionTaken": "Scoring rule fixed: an inferred zero wait on a gate that never waits doesn't lower confidence. GitHub paths now score high.",
     "checkedAt": "2026-12-04"
+  },
+  {
+    "id": "github-attempt-no-review",
+    "app": "GitHub",
+    "claim": "Registering a GitHub OAuth app is self-serve with no review.",
+    "agentSaid": "Agent draft: self-serve form, client ID right away, no review.",
+    "found": "Setup attempt: created instantly, client ID shown, '0 users', no review or waiting.",
+    "method": "setup_attempt",
+    "source": {
+      "url": "https://github.com/settings/applications/new",
+      "title": "GitHub: Register a new OAuth app"
+    },
+    "outcome": "confirmed",
+    "actionTaken": "Evidence for the registration step upgraded to tested.",
+    "checkedAt": "2026-12-04"
+  },
+  {
+    "id": "github-attempt-redirect-uris",
+    "app": "GitHub",
+    "claim": "An OAuth app has one 'Authorization callback URL'.",
+    "agentSaid": "Agent draft step 3 listed a single 'Authorization callback URL' field (as GitHub's older docs describe).",
+    "found": "The live form has 'Redirect URIs': up to 10, with optional wildcard matching.",
+    "method": "setup_attempt",
+    "source": {
+      "url": "https://github.com/settings/applications/new",
+      "title": "GitHub: Register a new OAuth app"
+    },
+    "outcome": "corrected",
+    "actionTaken": "GitHub guide step and form values updated.",
+    "checkedAt": "2026-12-04"
+  },
+  {
+    "id": "github-attempt-token-expiry",
+    "app": "GitHub",
+    "claim": "OAuth app user tokens don't expire.",
+    "agentSaid": "Agent draft only mentioned token expiry for GitHub Apps, not OAuth apps.",
+    "found": "The live OAuth app form has 'Expire user access tokens' ticked by default, which issues refresh tokens.",
+    "method": "setup_attempt",
+    "source": {
+      "url": "https://github.com/settings/applications/new",
+      "title": "GitHub: Register a new OAuth app"
+    },
+    "outcome": "corrected",
+    "actionTaken": "Added a risk: store and use the refresh token.",
+    "checkedAt": "2026-12-04"
+  },
+  {
+    "id": "github-attempt-agent-can-fill",
+    "app": "GitHub",
+    "claim": "Registering the OAuth app is a human-only step.",
+    "agentSaid": "Agent draft tagged 'Register the OAuth App' as 👤 human.",
+    "found": "The browser agent filled every field (needing 3 tries on GitHub's custom redirect-URI box). Only sign-in and the final 'Register application' click needed the human.",
+    "method": "setup_attempt",
+    "source": {
+      "url": "https://github.com/settings/applications/new",
+      "title": "GitHub: Register a new OAuth app"
+    },
+    "outcome": "corrected",
+    "actionTaken": "Step now tagged 'either', with what the agent can do.",
+    "checkedAt": "2026-12-04"
+  },
+  {
+    "id": "gmail-attempt-scope-tiers",
+    "app": "Gmail",
+    "claim": "gmail.send is Sensitive; gmail.readonly is Restricted.",
+    "agentSaid": "Our guide (from Google's scopes page).",
+    "found": "In a real test project, Google's Data access page filed gmail.send under 'Your sensitive scopes' and gmail.readonly under 'Your restricted scopes'.",
+    "method": "setup_attempt",
+    "source": {
+      "url": "https://console.cloud.google.com/auth/scopes",
+      "title": "Google Cloud console: Data access"
+    },
+    "outcome": "confirmed",
+    "actionTaken": "Scope evidence upgraded to tested.",
+    "checkedAt": "2026-12-04"
+  },
+  {
+    "id": "gmail-attempt-user-cap",
+    "app": "Gmail",
+    "claim": "Before verification, an app is capped at 100 users over its lifetime.",
+    "agentSaid": "Our guide (from Google Cloud Help).",
+    "found": "Audience page: 'Allowed user cap prior to app verification is 100, and is counted over the entire lifetime of the app.'",
+    "method": "setup_attempt",
+    "source": {
+      "url": "https://console.cloud.google.com/auth/audience",
+      "title": "Google Cloud console: Audience"
+    },
+    "outcome": "confirmed",
+    "actionTaken": "User-cap evidence upgraded to tested.",
+    "checkedAt": "2026-12-04"
+  },
+  {
+    "id": "gmail-attempt-internal-needs-org",
+    "app": "Gmail",
+    "claim": "The Internal app type needs a Google Workspace or Cloud Identity organisation.",
+    "agentSaid": "Our guide (from Google's verification exceptions).",
+    "found": "On an account with 'No organisation', the 'Make internal' button was disabled.",
+    "method": "setup_attempt",
+    "source": {
+      "url": "https://console.cloud.google.com/auth/audience",
+      "title": "Google Cloud console: Audience"
+    },
+    "outcome": "confirmed",
+    "actionTaken": "Internal-app evidence upgraded to tested.",
+    "checkedAt": "2026-12-04"
+  },
+  {
+    "id": "gmail-attempt-testing-exempt",
+    "app": "Gmail",
+    "claim": "Apps in Testing don't need verification.",
+    "agentSaid": "Our guide (from Google's verification exceptions).",
+    "found": "Verification centre: 'Verification is not required since your app is configured with a testing publishing status.' The submission form only appears after publishing, which we didn't do.",
+    "method": "setup_attempt",
+    "source": {
+      "url": "https://console.cloud.google.com/auth/verification",
+      "title": "Google Cloud console: Verification centre"
+    },
+    "outcome": "confirmed",
+    "actionTaken": "Recorded as a live check on the Gmail guide.",
+    "checkedAt": "2026-12-04"
+  },
+  {
+    "id": "slack-attempt-create-and-install",
+    "app": "Slack",
+    "claim": "You create a Slack app, then install it to your workspace as a separate step.",
+    "agentSaid": "Agent draft: 'Create New App → From scratch (or From a manifest)', then a separate install step.",
+    "found": "Slack's new flow offers templates, 'Paste a manifest' or 'Pick features'; the 4-step wizard ends with one 'Create and Install' button that does both instantly.",
+    "method": "setup_attempt",
+    "source": {
+      "url": "https://api.slack.com/apps?new_app=1",
+      "title": "Slack: Create new app"
+    },
+    "outcome": "corrected",
+    "actionTaken": "Slack guide steps 1 and 6 updated; step 1 tagged 'either'.",
+    "checkedAt": "2026-12-04"
+  },
+  {
+    "id": "slack-attempt-distribution",
+    "app": "Slack",
+    "claim": "Public distribution needs a checklist, then 'Activate public distribution'; Marketplace submission comes after.",
+    "agentSaid": "Agent draft step 7.",
+    "found": "Manage distribution showed exactly that checklist (features, OAuth redirect URLs, no hard-coded info, HTTPS) before activation.",
+    "method": "setup_attempt",
+    "source": {
+      "url": "https://api.slack.com/apps",
+      "title": "Slack: Manage distribution"
+    },
+    "outcome": "confirmed",
+    "actionTaken": "Step evidence upgraded to tested.",
+    "checkedAt": "2026-12-04"
+  },
+  {
+    "id": "x-attempt-onboarding",
+    "app": "X",
+    "claim": "Developer access starts with describing your use case and accepting X's developer terms.",
+    "agentSaid": "Agent draft step 2.",
+    "found": "After sign-in, console.x.com/onboarding asks for a use-case description and acceptance of the Developer Agreement, Incorporated Developer Terms and X Developer Policy.",
+    "method": "setup_attempt",
+    "source": {
+      "url": "https://console.x.com/onboarding",
+      "title": "X Developer Console: onboarding"
+    },
+    "outcome": "confirmed",
+    "actionTaken": "Step evidence upgraded to tested.",
+    "checkedAt": "2026-12-04"
+  },
+  {
+    "id": "x-attempt-beyond-agreement",
+    "app": "X",
+    "claim": "After onboarding, X requires buying pay-per-use credits before API calls work.",
+    "agentSaid": "Agent draft steps 3-6 (from X's docs).",
+    "found": "Not reached: we chose not to accept X's developer terms on a personal account, so app creation, pricing and credits weren't seen.",
+    "method": "setup_attempt",
+    "source": {
+      "url": "https://console.x.com/onboarding",
+      "title": "X Developer Console: onboarding"
+    },
+    "outcome": "could_not_verify",
+    "actionTaken": "Those steps keep their official-docs labels; the X guide records where the attempt stopped.",
+    "checkedAt": "2026-12-04"
+  },
+  {
+    "id": "x-enterprise-no-wait",
+    "app": "X",
+    "claim": "Likes, follows and quote-posts need an Enterprise contract but have no wait.",
+    "agentSaid": "The X draft correctly marked this path as needing an approved Enterprise contract (developer reports), with no time figure; our scoring then showed '5/5 gated access, no wait' on the home page.",
+    "found": "X decides whether to offer an Enterprise contract; there's no published timeline, so 'no wait' was our rules' error, not the agent's.",
+    "method": "source_check",
+    "source": {
+      "url": "https://docs.x.com/x-api/getting-started/pricing",
+      "title": "X API: Pricing"
+    },
+    "outcome": "corrected",
+    "actionTaken": "Scoring: an approval-gated paid tier with no figure uses the partner-program estimate (2 weeks to 6 months, labelled our estimate, medium confidence).",
+    "checkedAt": "2026-12-04"
   }
 ]

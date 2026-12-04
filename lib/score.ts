@@ -49,8 +49,20 @@ function typical(r: DayRange): number {
   return r.typicalDays ?? Math.round((r.minDays + r.maxDays) / 2);
 }
 
+/**
+ * A paid tier the provider must also approve (e.g. an enterprise contract) is
+ * an approval with an unknown timeline, not "pay and go": without a figure
+ * for this app, use the same generic estimate as a partner program.
+ * (Found on X: likes/follows needed an Enterprise contract but showed "no wait".)
+ */
+function defaultsFor(g: PathGate) {
+  if (g.gate === "paid_access" && g.requiresApproval)
+    return { ...GATE_DEFAULTS.paid_access, wait: GATE_DEFAULTS.partner_program.wait, evidence: GATE_DEFAULTS.partner_program.evidence };
+  return GATE_DEFAULTS[g.gate];
+}
+
 function breakdownFor(g: PathGate): GateBreakdown {
-  const d = GATE_DEFAULTS[g.gate];
+  const d = defaultsFor(g);
   const handsOn = g.time?.handsOn ?? d.handsOn;
   const waitRange = g.time?.wait ?? d.wait;
   // The time is app-specific only if the override actually supplied a figure.

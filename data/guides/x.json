@@ -1,0 +1,1085 @@
+{
+  "slug": "x",
+  "appName": "X (formerly Twitter)",
+  "website": "https://x.com",
+  "developerDocsUrl": "https://docs.x.com",
+  "generatedAt": "2026-12-04T17:46:45.057Z",
+  "status": "agent_generated",
+  "oauth": {
+    "supported": true,
+    "protocol": "oauth2",
+    "alternatives": [
+      "OAuth 1.0a user context (API Key & Secret + per-user Access Token & Secret; permission levels Read / Read and write / Read, write and DMs)",
+      "App-only Bearer token (public data reads only, no user context)",
+      "App owner's own Access Token & Secret (acts only as the account that owns the app; fine for personal bots and testing)"
+    ],
+    "evidence": [
+      {
+        "type": "official_docs",
+        "url": "https://docs.x.com/fundamentals/developer-apps",
+        "sourceTitle": "Apps - X",
+        "checkedAt": "2026-12-04",
+        "note": "Lists credentials (API Key & Secret, Access Token & Secret, Client ID & Secret, Bearer Token), recommends OAuth 2.0 for new projects and says it is required for v2 user-context endpoints."
+      },
+      {
+        "type": "official_docs",
+        "url": "https://docs.x.com/fundamentals/authentication/oauth-2-0/authorization-code",
+        "sourceTitle": "OAuth 2.0 Authorization Code Flow with PKCE - X",
+        "checkedAt": "2026-12-04",
+        "note": "Supported grants: authorization code with PKCE, refresh token, and token exchange from OAuth 1.0a tokens. OAuth 2.0 works only with X API v2."
+      },
+      {
+        "type": "tested",
+        "url": "https://api.x.com/.well-known/oauth-authorization-server",
+        "sourceTitle": "Our live check: OAuth authorization server metadata",
+        "checkedAt": "2026-12-04",
+        "note": "Our live check got HTTP 200: issuer https://api.x.com, authorize https://x.com/i/oauth2/authorize, token https://api.x.com/2/oauth2/token, PKCE S256. No OpenID Connect discovery document exists (404)."
+      }
+    ]
+  },
+  "composio": {
+    "managedOAuth": false,
+    "whenToBringYourOwn": [],
+    "evidence": [
+      {
+        "type": "official_docs",
+        "url": "https://docs.composio.dev/toolkits/managed-auth",
+        "sourceTitle": "Composio: Managed OAuth apps",
+        "checkedAt": "2026-12-04",
+        "note": "\"X (formerly Twitter)\" is not listed among the 687 OAuth toolkits in Composio's directory, so Composio has no managed OAuth app for it (it may not be a Composio toolkit at all)."
+      }
+    ]
+  },
+  "paths": [
+    {
+      "id": "read-posts-profile",
+      "label": "Read user's posts and profile",
+      "scopes": [
+        {
+          "name": "tweet.read",
+          "tier": "standard",
+          "why": "Read posts the user can see (timeline, mentions, own posts, search results in user context).",
+          "evidence": {
+            "type": "official_docs",
+            "url": "https://docs.x.com/fundamentals/authentication/oauth-2-0/authorization-code",
+            "sourceTitle": "OAuth 2.0 Authorization Code Flow with PKCE - X",
+            "checkedAt": "2026-12-04"
+          }
+        },
+        {
+          "name": "users.read",
+          "tier": "standard",
+          "why": "Identify the connected user (/2/users/me) and look up accounts.",
+          "evidence": {
+            "type": "official_docs",
+            "url": "https://docs.x.com/fundamentals/authentication/oauth-2-0/authorization-code",
+            "sourceTitle": "OAuth 2.0 Authorization Code Flow with PKCE - X",
+            "checkedAt": "2026-12-04",
+            "note": "The exact endpoint-to-scope mapping is in X's v2 authentication mapping guide, which we didn't fetch. We assume /2/users/me needs tweet.read + users.read, the usual pairing."
+          }
+        },
+        {
+          "name": "offline.access",
+          "tier": "standard",
+          "why": "Returns a refresh token. Without it, access tokens expire after 2 hours and the user must re-consent.",
+          "evidence": {
+            "type": "official_docs",
+            "url": "https://docs.x.com/fundamentals/authentication/oauth-2-0/authorization-code",
+            "sourceTitle": "OAuth 2.0 Authorization Code Flow with PKCE - X",
+            "checkedAt": "2026-12-04"
+          }
+        }
+      ],
+      "gates": [
+        {
+          "gate": "developer_account",
+          "detail": "Sign in at console.x.com with an X account, accept the Developer Agreement and Policy, and describe how you'll use the API. X's docs don't mention a review step. Developer reports say simple use cases are approved in minutes, but automation or bulk-data descriptions can be held for manual review.",
+          "evidence": {
+            "type": "official_docs",
+            "url": "https://docs.x.com/x-api/getting-started/getting-access",
+            "sourceTitle": "Getting Access - X",
+            "checkedAt": "2026-12-04",
+            "note": "Fact-check: only partly supported. Sign in at console.x.com, accept the Developer Agreement and describe API use all match, with no review step mentioned; the developer reports about approval times are not on this page."
+          },
+          "time": {
+            "wait": {
+              "minDays": 0,
+              "maxDays": 3,
+              "typicalDays": 0
+            },
+            "evidence": {
+              "type": "inferred",
+              "url": "https://tweetfull.com/blog/how-to-get-x-developer-account-in-2026-step-by-step/",
+              "sourceTitle": "How To Get X Developer Account in 2026 (Step-by-Step)",
+              "checkedAt": "2026-12-04",
+              "note": "Two third-party 2026 guides (tweetfull, ~May 2026; twitterapis.com, ~Jul 2026) say approval takes minutes for simple cases and hours to a few days for complex ones. We turned 'a few days' into 3. X publishes no service-level target."
+            }
+          }
+        },
+        {
+          "gate": "paid_access",
+          "detail": "Since February 2026, new developers can only buy pay-per-use credits. There is no free tier. You add a payment method and buy credits in the Developer Console before calls succeed. Reads cost $0.005 per post and $0.010 per user. 'Owned Reads' (the app owner's own data) cost $0.001 per resource. Pay-per-use is capped at 3M post reads per billing cycle. X gives $20 in free credits when you save your first card and buy credits.",
+          "evidence": {
+            "type": "official_docs",
+            "url": "https://docs.x.com/x-api/getting-started/pricing",
+            "sourceTitle": "X API pay-per-usage pricing and credits",
+            "checkedAt": "2026-12-04",
+            "note": "Fact-check: only partly supported. Prices ($0.005/post, $0.010/user, $0.001 owned reads), the 3M post-read cap and the $20 credit all match; 'since February 2026' and 'no free tier' are not stated."
+          },
+          "requiresApproval": false
+        }
+      ],
+      "drivers": [
+        {
+          "text": "There is no app review or verification step for OAuth 2.0 apps. Once the developer account exists and has credits, any X user can authorize the app.",
+          "evidence": {
+            "type": "inferred",
+            "url": "https://docs.x.com/fundamentals/developer-apps",
+            "sourceTitle": "Apps - X",
+            "checkedAt": "2026-12-04",
+            "note": "X's app-creation and getting-access docs list no review, user cap or verification step. We conclude there isn't one because none is described."
+          }
+        },
+        {
+          "text": "The cost scales with how many posts and users the agent reads, so set a spending limit in the console.",
+          "evidence": {
+            "type": "official_docs",
+            "url": "https://docs.x.com/x-api/getting-started/pricing",
+            "sourceTitle": "X API pay-per-usage pricing and credits",
+            "checkedAt": "2026-12-04"
+          }
+        }
+      ],
+      "difficulty": 2,
+      "handsOnTime": {
+        "minMinutes": 20,
+        "maxMinutes": 60
+      },
+      "waitTime": {
+        "minDays": 0,
+        "maxDays": 3,
+        "typicalDays": 0
+      },
+      "confidence": "low"
+    },
+    {
+      "id": "post-on-behalf",
+      "label": "Publish posts for user",
+      "scopes": [
+        {
+          "name": "tweet.read",
+          "tier": "standard",
+          "why": "Needed alongside tweet.write to read back posts and threads.",
+          "evidence": {
+            "type": "official_docs",
+            "url": "https://docs.x.com/fundamentals/authentication/oauth-2-0/authorization-code",
+            "sourceTitle": "OAuth 2.0 Authorization Code Flow with PKCE - X",
+            "checkedAt": "2026-12-04",
+            "note": "Fact-check: only partly supported. The page describes tweet.read but doesn't say it is needed alongside tweet.write."
+          }
+        },
+        {
+          "name": "tweet.write",
+          "tier": "standard",
+          "why": "Create posts, replies in your own threads, and reposts for the user.",
+          "evidence": {
+            "type": "official_docs",
+            "url": "https://docs.x.com/fundamentals/authentication/oauth-2-0/authorization-code",
+            "sourceTitle": "OAuth 2.0 Authorization Code Flow with PKCE - X",
+            "checkedAt": "2026-12-04",
+            "note": "Fact-check: only partly supported. tweet.write = 'Tweet and Retweet for you'; nothing about replies in your own threads."
+          }
+        },
+        {
+          "name": "users.read",
+          "tier": "standard",
+          "why": "Identify the connected account.",
+          "evidence": {
+            "type": "official_docs",
+            "url": "https://docs.x.com/fundamentals/authentication/oauth-2-0/authorization-code",
+            "sourceTitle": "OAuth 2.0 Authorization Code Flow with PKCE - X",
+            "checkedAt": "2026-12-04"
+          }
+        },
+        {
+          "name": "media.write",
+          "tier": "standard",
+          "why": "Upload images and video to attach to posts.",
+          "evidence": {
+            "type": "official_docs",
+            "url": "https://docs.x.com/fundamentals/authentication/oauth-2-0/authorization-code",
+            "sourceTitle": "OAuth 2.0 Authorization Code Flow with PKCE - X",
+            "checkedAt": "2026-12-04"
+          }
+        },
+        {
+          "name": "offline.access",
+          "tier": "standard",
+          "why": "Refresh token so the agent can post later without the user present.",
+          "evidence": {
+            "type": "official_docs",
+            "url": "https://docs.x.com/fundamentals/authentication/oauth-2-0/authorization-code",
+            "sourceTitle": "OAuth 2.0 Authorization Code Flow with PKCE - X",
+            "checkedAt": "2026-12-04"
+          }
+        }
+      ],
+      "gates": [
+        {
+          "gate": "developer_account",
+          "detail": "Same Developer Console sign-up as the read path: accept the Developer Agreement and describe your use case. If the description mentions automation, manual review becomes more likely, according to developer reports.",
+          "evidence": {
+            "type": "official_docs",
+            "url": "https://docs.x.com/x-api/getting-started/getting-access",
+            "sourceTitle": "Getting Access - X",
+            "checkedAt": "2026-12-04",
+            "note": "Fact-check: only partly supported. The sign-up steps match, but the claim about automation triggering manual review is not on the page."
+          },
+          "time": {
+            "wait": {
+              "minDays": 0,
+              "maxDays": 3,
+              "typicalDays": 0
+            },
+            "evidence": {
+              "type": "inferred",
+              "url": "https://www.twitterapis.com/blogs/how-to-get-twitter-api-key",
+              "sourceTitle": "How to get a Twitter API key (twitterapis.com)",
+              "checkedAt": "2026-12-04",
+              "note": "Third-party 2026 guides say review clears 'in minutes or drag on for days'. The 3-day maximum is our conversion of that wording."
+            }
+          }
+        },
+        {
+          "gate": "paid_access",
+          "detail": "Pay-per-use credits are required. Creating a post costs $0.015, but a post containing a URL costs $0.20, so link-heavy agents get expensive fast.",
+          "evidence": {
+            "type": "official_docs",
+            "url": "https://docs.x.com/x-api/getting-started/pricing",
+            "sourceTitle": "X API pay-per-usage pricing and credits",
+            "checkedAt": "2026-12-04"
+          },
+          "requiresApproval": false
+        }
+      ],
+      "drivers": [
+        {
+          "text": "Self-serve apps can post, thread, upload media and send DMs. Since 23 Feb 2026, API replies are accepted only when the original author mentioned or quoted the replying account, so an agent can't reply to strangers.",
+          "evidence": {
+            "type": "developer_reports",
+            "url": "https://dev.to/dominic_frei_73028ac46c47/what-can-you-automate-with-the-x-api-in-2026-30a4",
+            "sourceTitle": "What can you automate with the X API in 2026? (DEV Community)",
+            "checkedAt": "2026-12-04",
+            "note": "Nov 2026 article. The 'Post: Create (summoned)' price line on X's official pricing page supports it. We didn't read X's changelog entry itself."
+          }
+        },
+        {
+          "text": "Rate limits apply on top of credits. Third parties quoting X's rate-limit page give POST /2/tweets as 100 per 15 minutes per user and 10,000 per 24 hours per app.",
+          "evidence": {
+            "type": "developer_reports",
+            "url": "https://social-sdk.dev/guides/x-api-pricing",
+            "sourceTitle": "X API pricing, explained (social-sdk.dev)",
+            "checkedAt": "2026-12-04",
+            "note": "Two third-party guides (Oct–Nov 2026) quote the same figures. We couldn't fetch X's rate-limit page to confirm."
+          }
+        }
+      ],
+      "difficulty": 2,
+      "handsOnTime": {
+        "minMinutes": 20,
+        "maxMinutes": 60
+      },
+      "waitTime": {
+        "minDays": 0,
+        "maxDays": 3,
+        "typicalDays": 0
+      },
+      "confidence": "low"
+    },
+    {
+      "id": "engage-like-follow",
+      "label": "Like, follow, quote-post",
+      "scopes": [
+        {
+          "name": "like.write",
+          "tier": "enterprise-only (reported)",
+          "why": "Like and unlike posts for the user.",
+          "evidence": {
+            "type": "developer_reports",
+            "url": "https://opentweet.io/how-to/fix-x-api-like-follow-endpoint-removed",
+            "sourceTitle": "Fix: X API like/follow endpoint removed (OpenTweet)",
+            "checkedAt": "2026-12-04",
+            "note": "The scope is still listed in X's official scope table. Multiple reports (Apr–Dec 2026) say the like endpoint was removed from all self-serve plans on 20 April 2026."
+          }
+        },
+        {
+          "name": "follows.write",
+          "tier": "enterprise-only (reported)",
+          "why": "Follow and unfollow accounts for the user.",
+          "evidence": {
+            "type": "developer_reports",
+            "url": "https://socialnexis.com/guides/x-api-basic-enterprise-automation-rules",
+            "sourceTitle": "X API Basic vs Enterprise automation rules (SocialNexis)",
+            "checkedAt": "2026-12-04",
+            "note": "Mid-2026 report: follow, like and quote-post endpoints are now available only under Enterprise contracts. Fact-check: couldn't re-read the cited page."
+          }
+        },
+        {
+          "name": "tweet.write",
+          "tier": "standard (quote posts reported enterprise-only)",
+          "why": "Quote posts go through post creation. Reports say quote-posting was removed from self-serve plans.",
+          "evidence": {
+            "type": "developer_reports",
+            "url": "https://github.com/postdot/postdot/issues/137",
+            "sourceTitle": "X removed quote posts and likes from self-serve API plans (GitHub issue)",
+            "checkedAt": "2026-12-04",
+            "note": "Issue opened 3 Dec 2026, citing X's changelog (2026-04-20). Fact-check: couldn't re-read the cited page."
+          }
+        },
+        {
+          "name": "users.read",
+          "tier": "standard",
+          "why": "Resolve account IDs to follow.",
+          "evidence": {
+            "type": "official_docs",
+            "url": "https://docs.x.com/fundamentals/authentication/oauth-2-0/authorization-code",
+            "sourceTitle": "OAuth 2.0 Authorization Code Flow with PKCE - X",
+            "checkedAt": "2026-12-04"
+          }
+        },
+        {
+          "name": "tweet.read",
+          "tier": "standard",
+          "why": "Read the posts being liked or quoted.",
+          "evidence": {
+            "type": "official_docs",
+            "url": "https://docs.x.com/fundamentals/authentication/oauth-2-0/authorization-code",
+            "sourceTitle": "OAuth 2.0 Authorization Code Flow with PKCE - X",
+            "checkedAt": "2026-12-04"
+          }
+        },
+        {
+          "name": "offline.access",
+          "tier": "standard",
+          "why": "Long-lived access via a refresh token.",
+          "evidence": {
+            "type": "official_docs",
+            "url": "https://docs.x.com/fundamentals/authentication/oauth-2-0/authorization-code",
+            "sourceTitle": "OAuth 2.0 Authorization Code Flow with PKCE - X",
+            "checkedAt": "2026-12-04"
+          }
+        }
+      ],
+      "gates": [
+        {
+          "gate": "developer_account",
+          "detail": "Developer Console account, same as the other paths.",
+          "evidence": {
+            "type": "official_docs",
+            "url": "https://docs.x.com/x-api/getting-started/getting-access",
+            "sourceTitle": "Getting Access - X",
+            "checkedAt": "2026-12-04"
+          }
+        },
+        {
+          "gate": "paid_access",
+          "detail": "Reportedly needs an Enterprise contract, negotiated with X sales through the Enterprise interest form. Third parties say it starts around $42,000/month. X decides whether to sign, so paying alone isn't enough.",
+          "evidence": {
+            "type": "developer_reports",
+            "url": "https://socialnexis.com/guides/x-api-basic-enterprise-automation-rules",
+            "sourceTitle": "X API Basic vs Enterprise automation rules (SocialNexis)",
+            "checkedAt": "2026-12-04",
+            "note": "At least 5 third-party reports (Apr–Dec 2026) agree that likes, follows and quote posts are Enterprise-only. X's pricing page confirms an Enterprise plan reached through an interest form but doesn't state prices. Fact-check: couldn't re-read the cited page."
+          },
+          "requiresApproval": true
+        }
+      ],
+      "lighterAlternative": {
+        "pathId": "post-on-behalf",
+        "whatYouLose": "The agent can post, thread, upload media, repost and reply when summoned, but it can't like, follow or quote-post for the user."
+      },
+      "drivers": [
+        {
+          "text": "X removed like, follow and quote-post writes from every self-serve tier, announced 16 April and effective 20 April 2026. Self-serve calls reportedly fail with 403.",
+          "evidence": {
+            "type": "developer_reports",
+            "url": "https://www.blotato.com/blog/twitter-api-pricing",
+            "sourceTitle": "X (Twitter) API Pricing: Complete Guide for 2026 - Blotato",
+            "checkedAt": "2026-12-04",
+            "note": "Several 2026 reports (Blotato, OpenTweet, SocialNexis, a GitHub issue on 3 Dec 2026) agree on this. We didn't read X's changelog directly. Fact-check: only partly supported. Says following, liking and quote-posting were removed from all self-serve tiers as of April 20, 2026; the April 16 announcement date and the 403 errors are not mentioned."
+          }
+        },
+        {
+          "text": "X publishes no timeline for Enterprise sales.",
+          "evidence": {
+            "type": "unknown",
+            "checkedAt": "2026-12-04"
+          }
+        }
+      ],
+      "difficulty": 5,
+      "handsOnTime": {
+        "minMinutes": 20,
+        "maxMinutes": 60
+      },
+      "waitTime": {
+        "minDays": 0,
+        "maxDays": 0,
+        "typicalDays": 0
+      },
+      "confidence": "medium"
+    }
+  ],
+  "prerequisites": [
+    {
+      "text": "An X account in good standing to own the developer account and app. If the owning account is suspended, the app is suspended too, and reports say the app can stay suspended even after the account is reinstated.",
+      "kind": "account",
+      "evidence": {
+        "type": "developer_reports",
+        "url": "https://devcommunity.x.com/t/appeal-for-suspended-app/277476",
+        "sourceTitle": "Appeal for suspended app (X Devcommunity)",
+        "checkedAt": "2026-12-04",
+        "note": "At least 4 Devcommunity threads (Jun–Oct 2026) describe apps still suspended after the owner's account was reinstated."
+      }
+    },
+    {
+      "text": "A payment card, to buy pay-per-use credits. There is no free tier for new developers.",
+      "kind": "payment",
+      "evidence": {
+        "type": "official_docs",
+        "url": "https://docs.x.com/x-api/getting-started/pricing",
+        "sourceTitle": "X API pay-per-usage pricing and credits",
+        "checkedAt": "2026-12-04",
+        "note": "Fact-check: only partly supported. Credits must be bought and auto-recharge needs a saved card, but the page doesn't say there is no free tier for new developers."
+      }
+    },
+    {
+      "text": "An exact-match HTTPS callback URL (up to 10 per app). For local development use http://127.0.0.1, not localhost.",
+      "kind": "technical",
+      "evidence": {
+        "type": "official_docs",
+        "url": "https://docs.x.com/fundamentals/developer-apps",
+        "sourceTitle": "Apps - X",
+        "checkedAt": "2026-12-04"
+      }
+    },
+    {
+      "text": "An app name and icon that don't use X or Twitter branding. One report says an app was suspended for X branding and unsuspended only after the name and icon were changed.",
+      "kind": "branding",
+      "evidence": {
+        "type": "developer_reports",
+        "url": "https://devcommunity.x.com/t/request-to-clear-untrusted-developer-badge-app-id-33443567/277302",
+        "sourceTitle": "Request to clear Untrusted Developer badge — App ID 33443567",
+        "checkedAt": "2026-12-04",
+        "note": "1 Devcommunity thread, Oct 2026."
+      }
+    },
+    {
+      "text": "A public website URL for the app. We believe the user-authentication settings form asks for one; we haven't confirmed it in the current console.",
+      "kind": "web",
+      "evidence": {
+        "type": "inferred",
+        "checkedAt": "2026-12-04",
+        "note": "This is how earlier versions of the developer portal worked. Not confirmed in current docs."
+      }
+    }
+  ],
+  "steps": [
+    {
+      "n": 1,
+      "title": "Sign in to the X Developer Console",
+      "detail": "Go to console.x.com (developer.x.com/en/portal/dashboard redirects to sign-in) and sign in with the X account that should own the app. Use a stable company or brand account, not a throwaway.",
+      "owner": "human",
+      "url": "https://console.x.com",
+      "pathIds": [
+        "read-posts-profile",
+        "post-on-behalf",
+        "engage-like-follow"
+      ],
+      "evidence": {
+        "type": "official_docs",
+        "url": "https://docs.x.com/x-api/getting-started/getting-access",
+        "sourceTitle": "Getting Access - X",
+        "checkedAt": "2026-12-04"
+      }
+    },
+    {
+      "n": 2,
+      "title": "Accept the Developer Agreement and describe your use case",
+      "detail": "Accept the Developer Agreement and Policy, then fill in the profile describing how you'll use the API. Be specific and honest. Developer reports say vague 'automation' or bulk-collection wording triggers manual review.",
+      "owner": "human",
+      "agentHelp": "An agent can draft the use-case description; accepting the agreement is yours.",
+      "pathIds": [
+        "read-posts-profile",
+        "post-on-behalf",
+        "engage-like-follow"
+      ],
+      "evidence": {
+        "type": "tested",
+        "url": "https://console.x.com/onboarding",
+        "sourceTitle": "X Developer Console: onboarding (setup attempt)",
+        "checkedAt": "2026-12-04",
+        "note": "After sign-in, console.x.com/onboarding asks for an account name, a description of all your use cases ('We need this information for data protection'), and acceptance of the Developer Agreement, the Incorporated Developer Terms and the X Developer Policy."
+      }
+    },
+    {
+      "n": 3,
+      "title": "Add billing, buy credits, set a spending limit",
+      "detail": "In the console's Billing section, save a payment method and buy credits. Saving your first card and buying credits earns $20 free. Set a monthly spending limit, and optionally set up auto-recharge (for example, a $25 top-up when the balance falls below $5).",
+      "owner": "human",
+      "agentHelp": "An agent can estimate monthly spend from expected reads and posts using the official per-resource prices and suggest a spending limit.",
+      "url": "https://console.x.com",
+      "pathIds": [
+        "read-posts-profile",
+        "post-on-behalf",
+        "engage-like-follow"
+      ],
+      "evidence": {
+        "type": "official_docs",
+        "url": "https://docs.x.com/x-api/getting-started/pricing",
+        "sourceTitle": "X API pay-per-usage pricing and credits",
+        "checkedAt": "2026-12-04"
+      }
+    },
+    {
+      "n": 4,
+      "title": "Create the app",
+      "detail": "Click New App / Create App and enter a name, description and use case. Make separate apps for development and production. Don't use X or Twitter branding in the name or icon.",
+      "owner": "either",
+      "agentHelp": "An agent can draft the name, description and use-case text.",
+      "pathIds": [
+        "read-posts-profile",
+        "post-on-behalf",
+        "engage-like-follow"
+      ],
+      "evidence": {
+        "type": "official_docs",
+        "url": "https://docs.x.com/fundamentals/developer-apps",
+        "sourceTitle": "Apps - X",
+        "checkedAt": "2026-12-04"
+      }
+    },
+    {
+      "n": 5,
+      "title": "Configure OAuth 2.0 user authentication",
+      "detail": "In the app's authentication settings, enable OAuth 2.0. Choose Web App or Automated App/Bot (confidential clients, which get a Client Secret). Add the exact callback URLs and the website URL. If you also use OAuth 1.0a, set its permission level to match.",
+      "owner": "either",
+      "formValues": [
+        {
+          "field": "App type",
+          "value": "Web App (confidential client)"
+        },
+        {
+          "field": "Callback URI / Redirect URL (production)",
+          "value": "https://yourapp.example.com/oauth/x/callback"
+        },
+        {
+          "field": "Callback URI (local dev)",
+          "value": "http://127.0.0.1:3000/oauth/x/callback"
+        },
+        {
+          "field": "Website URL",
+          "value": "https://yourapp.example.com"
+        }
+      ],
+      "pathIds": [
+        "read-posts-profile",
+        "post-on-behalf",
+        "engage-like-follow"
+      ],
+      "evidence": {
+        "type": "official_docs",
+        "url": "https://docs.x.com/fundamentals/developer-apps",
+        "sourceTitle": "Apps - X",
+        "checkedAt": "2026-12-04"
+      }
+    },
+    {
+      "n": 6,
+      "title": "Copy and store the Client ID and Client Secret",
+      "detail": "Credentials are shown only once. Store them in a secrets manager right away. If you lose them you must regenerate, which invalidates the old ones.",
+      "owner": "human",
+      "agentHelp": "An agent can write the secret-loading code and .env/.gitignore entries.",
+      "pathIds": [
+        "read-posts-profile",
+        "post-on-behalf",
+        "engage-like-follow"
+      ],
+      "evidence": {
+        "type": "official_docs",
+        "url": "https://docs.x.com/x-api/getting-started/getting-access",
+        "sourceTitle": "Getting Access - X",
+        "checkedAt": "2026-12-04"
+      }
+    },
+    {
+      "n": 7,
+      "title": "Implement Authorization Code + PKCE",
+      "detail": "Send users to https://x.com/i/oauth2/authorize with response_type=code, client_id, redirect_uri, a space-separated scope list, state, code_challenge and code_challenge_method=S256. Exchange the code at https://api.x.com/2/oauth2/token within 30 seconds. Access tokens last 2 hours; request offline.access to get a refresh token.",
+      "owner": "agent",
+      "formValues": [
+        {
+          "field": "scope (read path)",
+          "value": "tweet.read users.read offline.access"
+        },
+        {
+          "field": "scope (post path)",
+          "value": "tweet.read tweet.write users.read media.write offline.access"
+        },
+        {
+          "field": "scope (engagement path, Enterprise)",
+          "value": "tweet.read tweet.write users.read like.write follows.write offline.access"
+        },
+        {
+          "field": "authorization_endpoint",
+          "value": "https://x.com/i/oauth2/authorize"
+        },
+        {
+          "field": "token_endpoint",
+          "value": "https://api.x.com/2/oauth2/token"
+        }
+      ],
+      "pathIds": [
+        "read-posts-profile",
+        "post-on-behalf",
+        "engage-like-follow"
+      ],
+      "evidence": {
+        "type": "official_docs",
+        "url": "https://docs.x.com/fundamentals/authentication/oauth-2-0/authorization-code",
+        "sourceTitle": "OAuth 2.0 Authorization Code Flow with PKCE - X",
+        "checkedAt": "2026-12-04"
+      }
+    },
+    {
+      "n": 8,
+      "title": "Test the consent screen with a second account",
+      "detail": "Authorize with an X account that doesn't own the app. Check whether the consent screen shows an 'Untrusted Developer' banner. If it does, post on X Devcommunity with your App ID and ask for it to be cleared; you can't remove it from the console yourself.",
+      "owner": "human",
+      "agentHelp": "An agent can draft the Devcommunity request with the App ID and steps to reproduce.",
+      "url": "https://devcommunity.x.com",
+      "pathIds": [
+        "read-posts-profile",
+        "post-on-behalf",
+        "engage-like-follow"
+      ],
+      "evidence": {
+        "type": "developer_reports",
+        "url": "https://devcommunity.x.com/t/request-to-clear-untrusted-developer-badge-app-id-32786291/278723",
+        "sourceTitle": "Request to clear Untrusted Developer badge — App ID 32786291",
+        "checkedAt": "2026-12-04",
+        "note": "An X staff reply in this thread says the flag can't be cleared from the console. Several similar threads from Mar–Oct 2026."
+      }
+    },
+    {
+      "n": 9,
+      "title": "Build within self-serve posting limits",
+      "detail": "Reply only when the agent was mentioned or quoted, since summoned replies are the only ones accepted. Avoid URLs in posts unless the $0.20 cost is acceptable. Handle 403 errors for like, follow and quote calls, and respect the per-user and per-app rate limits.",
+      "owner": "agent",
+      "pathIds": [
+        "post-on-behalf"
+      ],
+      "evidence": {
+        "type": "developer_reports",
+        "url": "https://dev.to/dominic_frei_73028ac46c47/what-can-you-automate-with-the-x-api-in-2026-30a4",
+        "sourceTitle": "What can you automate with the X API in 2026?",
+        "checkedAt": "2026-12-04"
+      }
+    },
+    {
+      "n": 10,
+      "title": "Request Enterprise access for likes, follows and quotes",
+      "detail": "Submit X's Enterprise API interest form describing the engagement features and expected volume, then negotiate a contract with X sales.",
+      "owner": "human",
+      "agentHelp": "An agent can draft the interest-form answers (use case, volumes, user counts).",
+      "url": "https://docs.x.com/forms/enterprise-api-interest",
+      "pathIds": [
+        "engage-like-follow"
+      ],
+      "evidence": {
+        "type": "official_docs",
+        "url": "https://docs.x.com/x-api/getting-started/pricing",
+        "sourceTitle": "X API pay-per-usage pricing and credits",
+        "checkedAt": "2026-12-04",
+        "note": "The pricing page links the Enterprise interest form for higher volume. That Enterprise covers likes and follows comes from developer reports."
+      }
+    },
+    {
+      "n": 11,
+      "title": "Monitor usage and credit balance",
+      "detail": "Call GET https://api.x.com/2/usage/tweets with the Bearer token to track consumption. Alert before the balance hits zero; requests are blocked at zero or a negative balance.",
+      "owner": "agent",
+      "pathIds": [
+        "read-posts-profile",
+        "post-on-behalf",
+        "engage-like-follow"
+      ],
+      "evidence": {
+        "type": "official_docs",
+        "url": "https://docs.x.com/x-api/getting-started/pricing",
+        "sourceTitle": "X API pay-per-usage pricing and credits",
+        "checkedAt": "2026-12-04"
+      }
+    }
+  ],
+  "risks": [
+    {
+      "risk": "The consent screen can show a red 'Untrusted Developer' banner ('This developer was flagged as suspicious…'). Users must tick 'I trust this developer' before Authorize is enabled, which hurts conversion. There is no documented way to avoid it or self-serve fix it.",
+      "mitigation": "Test consent with a non-owner account before launch. Use clean branding and an established owner account. If flagged, request clearing on Devcommunity with the App ID.",
+      "evidence": {
+        "type": "developer_reports",
+        "url": "https://devcommunity.x.com/t/request-to-clear-untrusted-developer-badge-app-id-32786291/278723",
+        "sourceTitle": "Request to clear Untrusted Developer badge — App ID 32786291",
+        "checkedAt": "2026-12-04",
+        "note": "At least 6 Devcommunity threads, Mar–Oct 2026."
+      }
+    },
+    {
+      "risk": "Apps get suspended with little explanation. When that happens, OAuth authorize and refresh fail for every user ('You weren't able to give access to the App').",
+      "mitigation": "Follow the Developer Policy and the automation rules. Label bot accounts as automated. Appeal through the Platform Help Form (help.x.com/forms/platform). Keep a fallback path in the product.",
+      "evidence": {
+        "type": "developer_reports",
+        "url": "https://devcommunity.x.com/t/app-suspended-28881659-but-account-in-good-standing-can-still-post/274310",
+        "sourceTitle": "App Suspended (28881659) but Account in Good Standing",
+        "checkedAt": "2026-12-04",
+        "note": "At least 5 Devcommunity threads, Jun–Oct 2026. The official apps page points suspended apps to the Platform Help Form."
+      }
+    },
+    {
+      "risk": "X changes pricing and endpoint access with very little notice: pay-per-use in February 2026, the reply restriction on 23 Feb, likes/follows/quotes removed on 20 Apr with about 4 days' notice, and legacy Basic/Pro retired.",
+      "mitigation": "Subscribe to the X changelog RSS feed. Isolate X features behind feature flags. Budget for price changes.",
+      "evidence": {
+        "type": "developer_reports",
+        "url": "https://www.blotato.com/research/social-media-api-report",
+        "sourceTitle": "Social Media API Report 2026 (Blotato)",
+        "checkedAt": "2026-12-04",
+        "note": "Report from ~Oct 2026 plus several other 2026 articles."
+      }
+    },
+    {
+      "risk": "Costs: posts with a URL cost $0.20 each versus $0.015 without, reads of other users' content cost $0.005–$0.010 each, and pay-per-use stops at 3M post reads per billing cycle unless you're on Enterprise.",
+      "mitigation": "Prefer Owned Reads ($0.001) where possible. Rely on the 24-hour UTC deduplication. Set spending limits.",
+      "evidence": {
+        "type": "official_docs",
+        "url": "https://docs.x.com/x-api/getting-started/pricing",
+        "sourceTitle": "X API pay-per-usage pricing and credits",
+        "checkedAt": "2026-12-04"
+      }
+    },
+    {
+      "risk": "Authorization codes expire in 30 seconds and access tokens in 2 hours. Without offline.access the agent loses access quickly.",
+      "mitigation": "Exchange codes immediately server-side, always request offline.access, and store and rotate refresh tokens.",
+      "evidence": {
+        "type": "official_docs",
+        "url": "https://docs.x.com/fundamentals/authentication/oauth-2-0/authorization-code",
+        "sourceTitle": "OAuth 2.0 Authorization Code Flow with PKCE - X",
+        "checkedAt": "2026-12-04"
+      }
+    },
+    {
+      "risk": "The app owner's own Access Token/Bearer alternatives act only as the owner account or read public data. They can't act for your agent's end users.",
+      "mitigation": "Use OAuth 2.0 user context for multi-user agents and keep owner tokens for testing.",
+      "evidence": {
+        "type": "official_docs",
+        "url": "https://docs.x.com/x-api/getting-started/getting-access",
+        "sourceTitle": "Getting Access - X",
+        "checkedAt": "2026-12-04"
+      }
+    }
+  ],
+  "unknowns": [
+    {
+      "question": "What triggers the 'Untrusted Developer' consent banner, and is there a proactive verification process to prevent it?",
+      "whyItMatters": "If the banner shows at launch, many users won't finish the OAuth connection.",
+      "evidence": {
+        "type": "unknown",
+        "checkedAt": "2026-12-04",
+        "note": "No official docs found. Devcommunity threads only show case-by-case manual clearing."
+      }
+    },
+    {
+      "question": "Does Developer Console sign-up still involve manual review of the use-case description, and how long does it take?",
+      "whyItMatters": "It determines whether you can start building the same day.",
+      "evidence": {
+        "type": "unknown",
+        "checkedAt": "2026-12-04",
+        "note": "Official docs show no review step. Third-party guides say anywhere from minutes to days."
+      }
+    },
+    {
+      "question": "Are like.write, follows.write and quote posts really available only on Enterprise, and what does Enterprise cost and how long does it take to sign?",
+      "whyItMatters": "This decides whether an engagement agent is feasible at all.",
+      "evidence": {
+        "type": "developer_reports",
+        "url": "https://opentweet.io/how-to/fix-x-api-like-follow-endpoint-removed",
+        "sourceTitle": "Fix: X API like/follow endpoint removed",
+        "checkedAt": "2026-12-04",
+        "note": "Consistent third-party reports. We couldn't open X's changelog directly."
+      }
+    },
+    {
+      "question": "Do DM scopes (dm.read, dm.write) still work for encrypted X Chat conversations, or only for legacy DMs?",
+      "whyItMatters": "Agents that handle messages may need the separate X Chat API.",
+      "evidence": {
+        "type": "unknown",
+        "checkedAt": "2026-12-04",
+        "note": "The docs index lists a separate X Chat API for encrypted DMs. We didn't investigate."
+      }
+    },
+    {
+      "question": "Who qualifies for free 'Public Utility' app access?",
+      "whyItMatters": "Non-profit or public-good agents might avoid pay-per-use costs.",
+      "evidence": {
+        "type": "developer_reports",
+        "url": "https://invisibleapi.ai/blog/x-api-pricing/",
+        "sourceTitle": "X API pricing (InvisibleAPI)",
+        "checkedAt": "2026-12-04",
+        "note": "Third-party reports say X assigns this classification itself; the criteria aren't public."
+      }
+    }
+  ],
+  "supportEmailDraft": {
+    "channel": "X Devcommunity forum (devcommunity.x.com, category: Security & authorization (OAuth)) or the Platform Help Form at help.x.com/forms/platform",
+    "subject": "Pre-launch questions: OAuth 2.0 'Untrusted Developer' banner and Enterprise-only engagement endpoints",
+    "body": "Hi X Developer team,\n\nWe're building an AI agent that connects to users' X accounts through OAuth 2.0 (Authorization Code + PKCE) on a pay-per-use project. App ID: <APP_ID>. Owner: @<HANDLE>.\n\nBefore launch, could you help with three things?\n1. What causes the 'Untrusted Developer' banner on the OAuth consent screen? Is there a verification step we can complete up front so our app doesn't show it?\n2. Can you confirm that like.write, follows.write and quote-post creation are no longer available on self-serve pay-per-use plans and need an Enterprise agreement? If so, what's the usual timeline from submitting the Enterprise interest form to having access?\n3. Is there any review of our developer account or app that we should expect before production users can authorize it?\n\nThanks,\n<NAME>, <COMPANY>"
+  },
+  "probes": [
+    {
+      "check": "GET https://x.com/.well-known/openid-configuration",
+      "result": "HTTP 404: no discovery document",
+      "at": "2026-12-04T17:42:25.704Z"
+    },
+    {
+      "check": "GET https://x.com/.well-known/oauth-authorization-server",
+      "result": "HTTP 404: no discovery document",
+      "at": "2026-12-04T17:42:26.064Z"
+    },
+    {
+      "check": "GET https://api.x.com/.well-known/openid-configuration",
+      "result": "HTTP 404: no discovery document",
+      "at": "2026-12-04T17:42:26.327Z"
+    },
+    {
+      "check": "GET https://api.x.com/.well-known/oauth-authorization-server",
+      "result": "HTTP 200. issuer https://api.x.com, authorization_endpoint https://x.com/i/oauth2/authorize, token_endpoint https://api.x.com/2/oauth2/token; PKCE S256",
+      "at": "2026-12-04T17:42:26.585Z"
+    },
+    {
+      "check": "GET https://twitter.com/.well-known/openid-configuration",
+      "result": "HTTP 404: no discovery document",
+      "at": "2026-12-04T17:42:27.472Z"
+    },
+    {
+      "check": "GET https://twitter.com/.well-known/oauth-authorization-server",
+      "result": "HTTP 404: no discovery document",
+      "at": "2026-12-04T17:42:28.062Z"
+    },
+    {
+      "check": "GET https://api.twitter.com/.well-known/openid-configuration",
+      "result": "HTTP 404: no discovery document",
+      "at": "2026-12-04T17:42:28.402Z"
+    },
+    {
+      "check": "GET https://api.twitter.com/.well-known/oauth-authorization-server",
+      "result": "HTTP 200. issuer https://api.x.com, authorization_endpoint https://x.com/i/oauth2/authorize, token_endpoint https://api.x.com/2/oauth2/token; PKCE S256",
+      "at": "2026-12-04T17:42:28.678Z"
+    },
+    {
+      "check": "GET https://docs.x.com/.well-known/openid-configuration",
+      "result": "HTTP 404: no discovery document",
+      "at": "2026-12-04T17:42:29.289Z"
+    },
+    {
+      "check": "GET https://docs.x.com/.well-known/oauth-authorization-server",
+      "result": "HTTP 404: no discovery document",
+      "at": "2026-12-04T17:42:30.050Z"
+    },
+    {
+      "check": "App registration page: GET https://developer.x.com/en/portal/dashboard",
+      "result": "HTTP 307 redirect to a sign-in page (www.twitter.com): needs an account",
+      "at": "2026-12-04T17:42:25.685Z"
+    },
+    {
+      "check": "Developer docs: GET https://docs.x.com",
+      "result": "HTTP 200: page loads without signing in",
+      "at": "2026-12-04T17:42:26.225Z"
+    },
+    {
+      "check": "Composio managed OAuth directory: look up \"X (formerly Twitter)\"",
+      "result": "Not listed among 687 OAuth toolkits.",
+      "at": "2026-12-04T17:42:25.377Z"
+    },
+    {
+      "check": "Setup attempt: X developer onboarding",
+      "result": "Sign-in, then the onboarding screen (use-case description + three agreements). Stopped there by choice: no app created, pricing and credits not reached, so those steps rest on X's docs.",
+      "at": "2026-12-04T19:00:00Z"
+    }
+  ],
+  "verification": {
+    "checkedClaims": 25,
+    "supported": 18,
+    "partly": 7,
+    "downgraded": 0,
+    "couldNotCheck": 5,
+    "at": "2026-12-04T17:46:45.057Z"
+  },
+  "generation": {
+    "model": "claude-opus-5-5",
+    "durationSeconds": 265,
+    "estimatedCostUsd": 1.29,
+    "webSearches": 8,
+    "webFetches": 20
+  },
+  "sources": [
+    {
+      "url": "https://docs.x.com/fundamentals/developer-apps",
+      "title": "Apps - X (create app, app types, callback URLs)",
+      "checkedAt": "2026-12-04",
+      "type": "official_docs"
+    },
+    {
+      "url": "https://docs.x.com/x-api/getting-started/getting-access",
+      "title": "Getting Access - X",
+      "checkedAt": "2026-12-04",
+      "type": "official_docs"
+    },
+    {
+      "url": "https://docs.x.com/fundamentals/authentication/oauth-2-0/authorization-code",
+      "title": "OAuth 2.0 Authorization Code Flow with PKCE - X (scopes)",
+      "checkedAt": "2026-12-04",
+      "type": "official_docs"
+    },
+    {
+      "url": "https://docs.x.com/x-api/getting-started/pricing",
+      "title": "X API pay-per-usage pricing and credits",
+      "checkedAt": "2026-12-04",
+      "type": "official_docs"
+    },
+    {
+      "url": "https://docs.x.com/fundamentals/developer-portal",
+      "title": "Developer Console - X",
+      "checkedAt": "2026-12-04",
+      "type": "official_docs"
+    },
+    {
+      "url": "https://docs.x.com/llms.txt",
+      "title": "X Developer Platform docs index",
+      "checkedAt": "2026-12-04",
+      "type": "official_docs"
+    },
+    {
+      "url": "https://api.x.com/.well-known/oauth-authorization-server",
+      "title": "OAuth authorization server metadata (our live check)",
+      "checkedAt": "2026-12-04",
+      "type": "tested"
+    },
+    {
+      "url": "https://devcommunity.x.com/t/request-to-clear-untrusted-developer-badge-app-id-32786291/278723",
+      "title": "Request to clear Untrusted Developer badge — App ID 32786291",
+      "checkedAt": "2026-12-04",
+      "type": "developer_reports"
+    },
+    {
+      "url": "https://devcommunity.x.com/t/request-to-clear-untrusted-developer-badge-app-id-33443567/277302",
+      "title": "Request to clear Untrusted Developer badge — App ID 33443567",
+      "checkedAt": "2026-12-04",
+      "type": "developer_reports"
+    },
+    {
+      "url": "https://devcommunity.x.com/t/app-flagged-untrusted-developer-on-oauth-consent/277232",
+      "title": "App flagged 'untrusted developer' on OAuth consent",
+      "checkedAt": "2026-12-04",
+      "type": "developer_reports"
+    },
+    {
+      "url": "https://devcommunity.x.com/t/appeal-for-suspended-app/277476",
+      "title": "Appeal for suspended app",
+      "checkedAt": "2026-12-04",
+      "type": "developer_reports"
+    },
+    {
+      "url": "https://devcommunity.x.com/t/app-suspended-28881659-but-account-in-good-standing-can-still-post/274310",
+      "title": "App Suspended (28881659) but Account in Good Standing",
+      "checkedAt": "2026-12-04",
+      "type": "developer_reports"
+    },
+    {
+      "url": "https://github.com/postdot/postdot/issues/137",
+      "title": "X removed quote posts and likes from self-serve API plans (GitHub issue)",
+      "checkedAt": "2026-12-04",
+      "type": "developer_reports"
+    },
+    {
+      "url": "https://www.blotato.com/blog/twitter-api-pricing",
+      "title": "X (Twitter) API Pricing: Complete Guide for 2026 - Blotato",
+      "checkedAt": "2026-12-04",
+      "type": "developer_reports"
+    },
+    {
+      "url": "https://www.blotato.com/research/social-media-api-report",
+      "title": "Social Media API Report 2026 - Blotato",
+      "checkedAt": "2026-12-04",
+      "type": "developer_reports"
+    },
+    {
+      "url": "https://opentweet.io/how-to/fix-x-api-like-follow-endpoint-removed",
+      "title": "Fix: X API like/follow endpoint removed - OpenTweet",
+      "checkedAt": "2026-12-04",
+      "type": "developer_reports"
+    },
+    {
+      "url": "https://socialnexis.com/guides/x-api-basic-enterprise-automation-rules",
+      "title": "X API Basic vs Enterprise automation rules - SocialNexis",
+      "checkedAt": "2026-12-04",
+      "type": "developer_reports"
+    },
+    {
+      "url": "https://dev.to/dominic_frei_73028ac46c47/what-can-you-automate-with-the-x-api-in-2026-30a4",
+      "title": "What can you automate with the X API in 2026? - DEV Community",
+      "checkedAt": "2026-12-04",
+      "type": "developer_reports"
+    },
+    {
+      "url": "https://social-sdk.dev/guides/x-api-pricing",
+      "title": "X API pricing, explained - social-sdk.dev",
+      "checkedAt": "2026-12-04",
+      "type": "developer_reports"
+    },
+    {
+      "url": "https://tweetfull.com/blog/how-to-get-x-developer-account-in-2026-step-by-step/",
+      "title": "How To Get X Developer Account in 2026 - Tweetfull",
+      "checkedAt": "2026-12-04",
+      "type": "developer_reports"
+    },
+    {
+      "url": "https://www.twitterapis.com/blogs/how-to-get-twitter-api-key",
+      "title": "How to get a Twitter API key - twitterapis.com",
+      "checkedAt": "2026-12-04",
+      "type": "developer_reports"
+    },
+    {
+      "url": "https://invisibleapi.ai/blog/x-api-pricing/",
+      "title": "X API pricing - InvisibleAPI",
+      "checkedAt": "2026-12-04",
+      "type": "developer_reports"
+    },
+    {
+      "url": "https://www.postzen.dev/blog/twitter-api-pricing",
+      "title": "X API pricing in 2026 - Postzen",
+      "checkedAt": "2026-12-04",
+      "type": "developer_reports"
+    },
+    {
+      "url": "https://docs.composio.dev/toolkits/managed-auth",
+      "title": "Composio: Managed OAuth apps",
+      "checkedAt": "2026-12-04",
+      "type": "official_docs"
+    },
+    {
+      "url": "https://console.x.com/onboarding",
+      "title": "X Developer Console: onboarding (setup attempt)",
+      "checkedAt": "2026-12-04",
+      "type": "tested"
+    }
+  ]
+}

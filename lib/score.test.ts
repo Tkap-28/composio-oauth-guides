@@ -42,6 +42,13 @@ describe("difficulty = the hardest gate on the path", () => {
     expect(gateLevel(gate("paid_access"))).toBe(2);
   });
 
+  it("an approval-gated paid tier with no figure gets the partner-program estimate, not 'no wait'", () => {
+    const s = scorePath(path([gate("paid_access", { requiresApproval: true })]));
+    expect(s.waitTime).toEqual(GATE_DEFAULTS.partner_program.wait);
+    expect(s.confidence).toBe("medium"); // rests on our generic estimate
+    expect(scorePath(path([gate("paid_access")])).waitTime?.maxDays).toBe(0); // just paying: no wait
+  });
+
   it("a path with no gates has no difficulty and low confidence", () => {
     const s = scorePath(path([]));
     expect(s.difficulty).toBeUndefined();

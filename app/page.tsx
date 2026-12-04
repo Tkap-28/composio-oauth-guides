@@ -1,4 +1,7 @@
 import Link from "next/link";
+import { formatDays } from "@/lib/format";
+import { getLibraryGuide, LIBRARY_SLUGS } from "@/lib/library";
+import { DIFFICULTY_LABELS } from "@/lib/score";
 
 export default function Home() {
   return (
@@ -52,13 +55,43 @@ export default function Home() {
         <section>
           <h2 className="text-sm font-semibold uppercase tracking-wide text-zinc-500">Ready-made guides</h2>
           <ul className="mt-3 space-y-2">
-            <li>
-              <Link href="/guides/gmail" className="block rounded-lg border border-zinc-200 bg-white p-3 hover:border-zinc-400 dark:border-zinc-800 dark:bg-zinc-900">
-                <span className="font-medium">Gmail</span>{" "}
-                <span className="text-sm text-zinc-500">· sending: days · reading the inbox: 1–3 months</span>
-              </Link>
-            </li>
+            {LIBRARY_SLUGS.map((slug) => {
+              const g = getLibraryGuide(slug)!;
+              return (
+                <li key={slug}>
+                  <Link
+                    href={`/guides/${slug}`}
+                    className="block rounded-lg border border-zinc-200 bg-white p-3 hover:border-zinc-400 dark:border-zinc-800 dark:bg-zinc-900"
+                  >
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="font-medium">{g.appName}</span>
+                      <span className="rounded-full bg-zinc-100 px-2 py-0.5 text-xs text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300">
+                        {g.composio.managedOAuth === true ? "Composio-managed available" : "Bring your own app"}
+                      </span>
+                      {g.status === "human_verified" && (
+                        <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-xs text-emerald-900 dark:bg-emerald-900 dark:text-emerald-100">
+                          Setup tested
+                        </span>
+                      )}
+                    </div>
+                    <ul className="mt-1 space-y-0.5 text-sm text-zinc-600 dark:text-zinc-400">
+                      {g.paths.map((p) => (
+                        <li key={p.id}>
+                          {p.label}: {p.difficulty ? `${p.difficulty}/5 ${DIFFICULTY_LABELS[p.difficulty].toLowerCase()}` : "unknown"} ·{" "}
+                          {p.waitTime ? formatDays(p.waitTime) : "wait unknown"}
+                        </li>
+                      ))}
+                    </ul>
+                  </Link>
+                </li>
+              );
+            })}
           </ul>
+          <p className="mt-3 text-sm">
+            <Link href="/evidence" className="underline">
+              What we checked, and what we got wrong →
+            </Link>
+          </p>
         </section>
       </main>
     </div>

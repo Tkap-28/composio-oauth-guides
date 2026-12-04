@@ -4,7 +4,7 @@
   "website": "https://mail.google.com/",
   "developerDocsUrl": "https://developers.google.com/workspace/gmail/api/guides",
   "generatedAt": "2026-12-04",
-  "status": "agent_generated",
+  "status": "human_verified",
   "oauth": {
     "supported": true,
     "protocol": "oauth2",
@@ -63,11 +63,11 @@
     "label": "Google Workspace Internal app",
     "detail": "Only people in your own Google Workspace or Cloud Identity organization can sign in, and the Cloud project must belong to that organization. Google doesn't require verification for internal-only use, but your Workspace admin may need to allow Gmail's restricted scopes.",
     "evidence": {
-      "type": "official_docs",
-      "url": "https://developers.google.com/identity/protocols/oauth2/production-readiness/sensitive-scope-verification",
-      "sourceTitle": "Google: Sensitive scope verification (exceptions)",
+      "type": "tested",
+      "url": "https://console.cloud.google.com/auth/audience",
+      "sourceTitle": "Google Cloud console: Audience (setup attempt)",
       "checkedAt": "2026-12-04",
-      "note": "Lists 'internal use only' (organization-owned project, Internal user type) as an exception to verification; the app might need approval from an organization administrator."
+      "note": "On a Google account with no organisation, the project showed 'Parent resource: No organisation' and the 'Make internal' button was disabled, as Google's docs say (Internal needs an organisation)."
     }
   },
   "paths": [
@@ -83,11 +83,11 @@
             "https://mail.google.com/"
           ],
           "evidence": {
-            "type": "official_docs",
-            "url": "https://developers.google.com/workspace/gmail/api/auth/scopes",
-            "sourceTitle": "Choose Gmail API scopes",
+            "type": "tested",
+            "url": "https://console.cloud.google.com/auth/scopes",
+            "sourceTitle": "Google Cloud console: Data access (setup attempt)",
             "checkedAt": "2026-12-04",
-            "note": "gmail.send is listed as Sensitive. https://mail.google.com/ (Restricted) also allows sending."
+            "note": "Added to a test project: Google filed gmail.send under 'Your sensitive scopes' ('Send email on your behalf'). Matches Google's Gmail scopes page."
           }
         }
       ],
@@ -132,11 +132,11 @@
           "detail": "Until verified: in Testing status only up to 100 listed test users can sign in, and their access expires after 7 days. An unverified app in production is capped at 100 new users over the project's lifetime.",
           "userCap": 100,
           "evidence": {
-            "type": "official_docs",
-            "url": "https://support.google.com/cloud/answer/15549945",
-            "sourceTitle": "Google Cloud Help: Manage App Audience",
+            "type": "tested",
+            "url": "https://console.cloud.google.com/auth/audience",
+            "sourceTitle": "Google Cloud console: Audience (setup attempt)",
             "checkedAt": "2026-12-04",
-            "note": "Testing is limited to 100 test users; test-user authorizations expire 7 days after consent; the OAuth user cap for unapproved sensitive/restricted scopes applies for the project's lifetime and can't be reset."
+            "note": "Console text: 'Allowed user cap prior to app verification is 100, and is counted over the entire lifetime of the app.' Counter showed '0 users / 100 user cap'."
           }
         }
       ],
@@ -182,11 +182,11 @@
             "https://www.googleapis.com/auth/gmail.modify"
           ],
           "evidence": {
-            "type": "official_docs",
-            "url": "https://developers.google.com/workspace/gmail/api/auth/scopes",
-            "sourceTitle": "Choose Gmail API scopes",
+            "type": "tested",
+            "url": "https://console.cloud.google.com/auth/scopes",
+            "sourceTitle": "Google Cloud console: Data access (setup attempt)",
             "checkedAt": "2026-12-04",
-            "note": "gmail.readonly, gmail.modify and https://mail.google.com/ are all listed as Restricted."
+            "note": "Added to a test project: Google filed gmail.readonly under 'Your restricted scopes' > Gmail scopes ('View your email messages and settings')."
           }
         }
       ],
@@ -255,10 +255,11 @@
           "detail": "Until verified: in Testing status only up to 100 listed test users can sign in, and their access expires after 7 days. An unverified app in production is capped at 100 new users over the project's lifetime.",
           "userCap": 100,
           "evidence": {
-            "type": "official_docs",
-            "url": "https://support.google.com/cloud/answer/15549945",
-            "sourceTitle": "Google Cloud Help: Manage App Audience",
-            "checkedAt": "2026-12-04"
+            "type": "tested",
+            "url": "https://console.cloud.google.com/auth/audience",
+            "sourceTitle": "Google Cloud console: Audience (setup attempt)",
+            "checkedAt": "2026-12-04",
+            "note": "Console text: 'Allowed user cap prior to app verification is 100, and is counted over the entire lifetime of the app.' Counter showed '0 users / 100 user cap'."
           }
         }
       ],
@@ -378,10 +379,11 @@
           "detail": "Until verified: in Testing status only up to 100 listed test users can sign in, and their access expires after 7 days. An unverified app in production is capped at 100 new users over the project's lifetime.",
           "userCap": 100,
           "evidence": {
-            "type": "official_docs",
-            "url": "https://support.google.com/cloud/answer/15549945",
-            "sourceTitle": "Google Cloud Help: Manage App Audience",
-            "checkedAt": "2026-12-04"
+            "type": "tested",
+            "url": "https://console.cloud.google.com/auth/audience",
+            "sourceTitle": "Google Cloud console: Audience (setup attempt)",
+            "checkedAt": "2026-12-04",
+            "note": "Console text: 'Allowed user cap prior to app verification is 100, and is counted over the entire lifetime of the app.' Counter showed '0 users / 100 user cap'."
           }
         }
       ],
@@ -467,7 +469,7 @@
       "n": 1,
       "title": "Create a Google Cloud project",
       "detail": "Sign in to the Google Cloud console and create a new project for your agent.",
-      "owner": "human",
+      "owner": "either",
       "url": "https://console.cloud.google.com/projectcreate",
       "estMinutes": 5,
       "pathIds": [
@@ -476,10 +478,13 @@
         "settings"
       ],
       "evidence": {
-        "type": "official_docs",
-        "url": "https://developers.google.com/identity/protocols/oauth2",
-        "checkedAt": "2026-12-04"
-      }
+        "type": "tested",
+        "url": "https://console.cloud.google.com/projectcreate",
+        "sourceTitle": "Google Cloud console (setup attempt)",
+        "checkedAt": "2026-12-04",
+        "note": "Agent filled the name; the human signed in and clicked Create. The form also showed the account's project quota (11 left)."
+      },
+      "agentHelp": "An agent can open the form and fill in the project name; you sign in and click Create. Skip the free-trial offer: no billing is needed."
     },
     {
       "n": 2,
@@ -504,7 +509,7 @@
       "title": "Fill in Branding",
       "detail": "App name, support email, logo, homepage, privacy policy link and authorized domains. These must match your website exactly.",
       "owner": "human",
-      "agentHelp": "Can draft the privacy policy section on Google user data and pre-fill the branding fields from your website.",
+      "agentHelp": "An agent can open each page and type the app name and URLs. You pick the support and contact emails and accept Google's API Services User Data Policy, which the first-time setup wizard asks for.",
       "url": "https://console.cloud.google.com/auth/branding",
       "estMinutes": 15,
       "pathIds": [
@@ -807,6 +812,11 @@
       "check": "Composio API toolkit lookup",
       "result": "Not run: no valid Composio API key yet. Used Composio's public docs instead (labelled official_docs).",
       "at": "2026-12-04T14:05:30Z"
+    },
+    {
+      "check": "Setup attempt: Google Cloud project + Google Auth Platform in Testing",
+      "result": "Created a project and completed the setup wizard (External, Testing). Data access filed gmail.send as sensitive and gmail.readonly as restricted. Audience showed the 100-user lifetime cap. Verification centre: 'Verification is not required since your app is configured with a testing publishing status.' Nothing submitted.",
+      "at": "2026-12-04T19:00:00Z"
     }
   ],
   "sources": [
@@ -911,6 +921,18 @@
       "title": "Google Developer forums: OAuth verification 'being verified' 9+ weeks (21 Oct 2026)",
       "checkedAt": "2026-12-04",
       "type": "developer_reports"
+    },
+    {
+      "url": "https://console.cloud.google.com/auth/scopes",
+      "title": "Google Cloud console: Data access (setup attempt)",
+      "checkedAt": "2026-12-04",
+      "type": "tested"
+    },
+    {
+      "url": "https://console.cloud.google.com/auth/audience",
+      "title": "Google Cloud console: Audience (setup attempt)",
+      "checkedAt": "2026-12-04",
+      "type": "tested"
     }
   ]
 }
