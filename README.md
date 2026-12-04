@@ -77,6 +77,7 @@ Tells a developer adding "Connect your account" to an AI agent what it takes to 
   - X: stopped at the developer agreement, which I chose not to accept.
 - **Source checks.** Each claim was compared against the page it cites.
 - **Results:** 31 entries on [`/evidence`](https://composio-oauth-guides-five.vercel.app/evidence) (12 from setup attempts): **10 confirmed, 16 corrected, 5 couldn't verify**.
+- **A practice run on an unfamiliar app (Zoho CRM)** finished without errors. It said Composio had no managed app, which was wrong: Composio lists Zoho CRM under the shorter name "Zoho", with managed OAuth. The lookup now accepts a broader toolkit name when that toolkit's own Composio page names the app. This was checked on 7 apps against Composio's live docs, including "Notion Calendar", which correctly does not match "Notion".
 - **One correction that changed a recommendation:** my first plan said Composio's managed Gmail app couldn't read the inbox. Composio's own docs list full mailbox access among its default scopes, so for many teams the right answer is "you don't need your own Gmail app yet."
 
 ## Limitations
@@ -85,7 +86,8 @@ Tells a developer adding "Connect your account" to an AI agent what it takes to 
 - **Wait times are the weakest data.** Providers rarely publish them, so they rest on developer reports and on documented defaults in [`lib/gate-defaults.ts`](lib/gate-defaults.ts). Confidence drops when they do.
 - **Providers change their policies.** Every claim is dated, but nothing re-checks old guides automatically yet.
 - **Five ready-made guides, not hundreds.** Live research covers any other app at about $1–1.30 and 3–5 minutes each.
-- **The slow-research fallback hasn't been tested end to end.** Automated tests cover its parts, but no real run has been cut short yet.
+- **The slow-research fallback hasn't been tested end to end.** Automated tests cover its parts, but no real run has been cut short yet. It also only kicks in while the agent is still searching. If the agent's draft has the wrong format and must be redone late in the run, research can still hit the time limit: the Zoho CRM run finished 37 seconds under it.
+- **Only one unfamiliar app was tried in a practice run** (Zoho CRM). Ambiguous names, apps without OAuth, and made-up apps have handling and automated tests, but no real practice run.
 - **No Composio API key.** Composio's managed status comes from its public docs (the managed-auth directory and toolkit pages) rather than its API.
 
 ## What I'd build next
