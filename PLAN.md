@@ -225,9 +225,14 @@ The use case decides the timeline, so this is the most valuable context we can c
   on likely domains, and record the endpoints found.
 - Check that the developer console and app-registration URLs resolve, and whether they sit
   behind a login.
-- Check Composio: if `COMPOSIO_API_KEY` is set, look up the toolkit and read its managed
-  auth schemes (check current SDK docs for the exact method). Otherwise look up Composio's
-  toolkit docs page and label the result `official_docs`.
+- Check Composio. Decision (2026-12-04): run without a Composio API key for now. Tejas's
+  account only offers `ck_` keys, which appear to be Composio Connect consumer keys and are
+  rejected (401) by the developer API. So the agent reads Composio's public
+  [managed OAuth app directory](https://docs.composio.dev/toolkits/managed-auth) (is the
+  toolkit managed?) and the toolkit's docs page (default scopes, limits), labelled
+  `official_docs`. If a valid Platform project key (`ak_`, `x-api-key`) is added later, call
+  `GET /api/v3.1/toolkits/{slug}` and read `composio_managed_auth_schemes` (labelled
+  `tested`); on any error, fall back to the docs and record the failed call as a probe.
 Record every probe in `guide.probes`.
 
 **Stage 3 — Research (≈60–120s).** Claude with web search + web fetch. Instruct it to find,
