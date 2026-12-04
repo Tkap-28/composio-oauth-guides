@@ -1,47 +1,57 @@
+import { EVIDENCE_LABELS, EVIDENCE_MEANINGS } from "@/lib/evidence";
 import type { Evidence, EvidenceType } from "@/lib/schema";
 
-export const EVIDENCE_STYLE: Record<EvidenceType, { label: string; className: string; meaning: string }> = {
-  tested: {
-    label: "Tested",
-    className: "bg-emerald-50 text-emerald-800 ring-emerald-200 dark:bg-emerald-950 dark:text-emerald-200 dark:ring-emerald-800",
-    meaning: "We ran this check or setup ourselves.",
-  },
-  official_docs: {
-    label: "Official docs",
-    className: "bg-sky-50 text-sky-800 ring-sky-200 dark:bg-sky-950 dark:text-sky-200 dark:ring-sky-800",
-    meaning: "Stated in the provider's (or Composio's) own documentation.",
-  },
+/**
+ * Evidence labels are everywhere, so they stay quiet: a neutral tag with a
+ * coloured dot. The word is always shown (colour is never the only signal).
+ * Weak evidence (inferred, unknown) gets coloured text so it can't be missed.
+ */
+export const EVIDENCE_STYLE: Record<EvidenceType, { label: string; dot: string; text: string; meaning: string }> = {
+  tested: { label: EVIDENCE_LABELS.tested, dot: "bg-emerald-500", text: "", meaning: EVIDENCE_MEANINGS.tested },
+  official_docs: { label: EVIDENCE_LABELS.official_docs, dot: "bg-sky-500", text: "", meaning: EVIDENCE_MEANINGS.official_docs },
   developer_reports: {
-    label: "Developer reports",
-    className: "bg-amber-50 text-amber-800 ring-amber-200 dark:bg-amber-950 dark:text-amber-200 dark:ring-amber-800",
-    meaning: "Reported by developers in forums, blogs or issues. Small samples.",
+    label: EVIDENCE_LABELS.developer_reports,
+    dot: "bg-amber-500",
+    text: "",
+    meaning: EVIDENCE_MEANINGS.developer_reports,
   },
   inferred: {
-    label: "Inferred",
-    className: "bg-violet-50 text-violet-800 ring-violet-200 dark:bg-violet-950 dark:text-violet-200 dark:ring-violet-800",
-    meaning: "Our interpretation or estimate, not stated by a source.",
+    label: EVIDENCE_LABELS.inferred,
+    dot: "bg-violet-500",
+    text: "text-violet-700 dark:text-violet-300",
+    meaning: EVIDENCE_MEANINGS.inferred,
   },
   unknown: {
-    label: "Unknown",
-    className: "bg-rose-50 text-rose-800 ring-rose-200 dark:bg-rose-950 dark:text-rose-200 dark:ring-rose-800",
-    meaning: "We couldn't confirm this.",
+    label: EVIDENCE_LABELS.unknown,
+    dot: "bg-rose-500",
+    text: "text-rose-700 dark:text-rose-300",
+    meaning: EVIDENCE_MEANINGS.unknown,
   },
 };
 
-/** Small colored label showing where a claim comes from. Links to the source when there is one. */
+const BASE =
+  "inline-flex items-center gap-1 whitespace-nowrap rounded-md px-1.5 py-0.5 align-middle text-[11px] font-medium ring-1 ring-inset ring-zinc-200 dark:ring-zinc-700";
+
+function Dot({ type }: { type: EvidenceType }) {
+  return <span aria-hidden className={`h-1.5 w-1.5 rounded-full ${EVIDENCE_STYLE[type].dot}`} />;
+}
+
+/** Small label showing where a claim comes from. Links to the source when there is one. */
 export function EvidenceChip({ evidence, prefix }: { evidence: Evidence; prefix?: string }) {
   const s = EVIDENCE_STYLE[evidence.type];
   const text = prefix ? `${prefix}: ${s.label}` : s.label;
   const title = [evidence.sourceTitle, evidence.note, `Checked ${evidence.checkedAt}`].filter(Boolean).join(" · ");
-  const cls = `inline-flex items-center whitespace-nowrap rounded-full px-2 py-0.5 text-[11px] font-medium ring-1 ring-inset align-middle ${s.className}`;
+  const cls = `${BASE} ${s.text || "text-zinc-600 dark:text-zinc-400"}`;
   if (evidence.url)
     return (
-      <a href={evidence.url} target="_blank" rel="noreferrer" title={title} className={`${cls} hover:underline`}>
+      <a href={evidence.url} target="_blank" rel="noreferrer" title={title} className={`${cls} hover:bg-zinc-100 dark:hover:bg-zinc-800`}>
+        <Dot type={evidence.type} />
         {text} ↗
       </a>
     );
   return (
     <span title={title} className={cls}>
+      <Dot type={evidence.type} />
       {text}
     </span>
   );
@@ -50,10 +60,8 @@ export function EvidenceChip({ evidence, prefix }: { evidence: Evidence; prefix?
 export function EvidenceTypeChip({ type }: { type: EvidenceType }) {
   const s = EVIDENCE_STYLE[type];
   return (
-    <span
-      title={s.meaning}
-      className={`inline-flex items-center whitespace-nowrap rounded-full px-2 py-0.5 text-[11px] font-medium ring-1 ring-inset ${s.className}`}
-    >
+    <span title={s.meaning} className={`${BASE} ${s.text || "text-zinc-600 dark:text-zinc-400"}`}>
+      <Dot type={type} />
       {s.label}
     </span>
   );

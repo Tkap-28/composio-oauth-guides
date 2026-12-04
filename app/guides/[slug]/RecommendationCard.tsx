@@ -10,7 +10,7 @@ const STAGE_TITLES = {
 
 export function RecommendationCard({ rec }: { rec: Recommendation }) {
   return (
-    <div className="rounded-xl border-2 border-zinc-900 bg-white p-4 sm:p-6 dark:border-zinc-100 dark:bg-zinc-900">
+    <div className="rounded-2xl bg-white p-5 shadow-lg shadow-zinc-900/5 ring-1 ring-zinc-200 sm:p-7 dark:bg-zinc-900 dark:shadow-none dark:ring-zinc-700">
       {rec.blockers.length > 0 && (
         <div className="mb-4 rounded-lg border border-rose-300 bg-rose-50 p-3 text-sm text-rose-900 dark:border-rose-800 dark:bg-rose-950 dark:text-rose-100">
           <p className="font-semibold">Blockers</p>
@@ -28,29 +28,29 @@ export function RecommendationCard({ rec }: { rec: Recommendation }) {
       </div>
       <p className="mt-2 text-xl font-semibold leading-snug tracking-tight sm:text-2xl">{rec.headline}</p>
 
-      <div className="mt-5 space-y-5">
+      <div className="mt-6 space-y-6">
         {(["now", "in_parallel", "later"] as const).map((when) => {
           const stages = rec.stages.filter((s) => s.when === when);
           if (stages.length === 0) return null;
           return (
             <div key={when}>
-              <p className="text-sm font-semibold">
-                {STAGE_TITLES[when].title}{" "}
-                <span className="font-normal text-zinc-500">· {STAGE_TITLES[when].hint}</span>
+              <p className="text-xs font-semibold uppercase tracking-wide text-zinc-500">
+                {STAGE_TITLES[when].title}
+                <span className="font-normal normal-case tracking-normal"> · {STAGE_TITLES[when].hint}</span>
               </p>
-              <ul className="mt-2 space-y-2">
+              <ul className="mt-2 space-y-3 border-l-2 border-zinc-200 pl-4 dark:border-zinc-700">
                 {stages.map((s, i) => (
-                  <li key={i} className="rounded-lg bg-zinc-50 p-3 text-sm dark:bg-zinc-800/60">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <OwnerTag owner={s.owner} />
-                      <EvidenceChip evidence={s.evidence} />
-                    </div>
-                    <p className="mt-1.5 leading-relaxed">{s.action}</p>
+                  <li key={i} className="text-[15px]">
+                    <p className="leading-relaxed text-zinc-800 dark:text-zinc-200">{s.action}</p>
                     {s.trigger && (
-                      <p className="mt-1 text-zinc-600 dark:text-zinc-400">
+                      <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-400">
                         <span className="font-medium">Trigger:</span> {s.trigger}
                       </p>
                     )}
+                    <div className="mt-1.5 flex flex-wrap items-center gap-2">
+                      <OwnerTag owner={s.owner} />
+                      <EvidenceChip evidence={s.evidence} />
+                    </div>
                   </li>
                 ))}
               </ul>

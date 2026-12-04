@@ -56,7 +56,7 @@ export async function generateMetadata(props: PageProps<"/guides/[slug]">): Prom
 export default function GuidePage(props: PageProps<"/guides/[slug]">) {
   return (
     <div className="flex-1 bg-zinc-50 dark:bg-zinc-950">
-      <main className="mx-auto w-full max-w-3xl px-4 py-8 sm:py-12">
+      <main className="mx-auto w-full max-w-6xl px-4 py-8 sm:py-12">
         <Suspense fallback={<PageSkeleton />}>
           <GuideContent params={props.params} searchParams={props.searchParams} />
         </Suspense>
@@ -103,14 +103,18 @@ function GuideBody({ guide, query }: { guide: Guide; query: Record<string, strin
   const exportInput = { guide, intake, rec, url: URL_PLACEHOLDER };
 
   return (
-    <div className="space-y-10">
-        {/* Intake */}
-        <Section id="your-situation" title="Your situation" intro="Takes about 30 seconds. Your answers are saved in the link, so you can share this exact plan." className="print:hidden">
+    // Wide screens: questions in a sticky left column, so the plan is visible
+    // (and changes) right next to them. Narrow screens: questions first.
+    <div className="lg:grid lg:grid-cols-[18rem_minmax(0,1fr)] lg:items-start lg:gap-10">
+      <aside className="mb-10 print:hidden lg:sticky lg:top-6 lg:mb-0 lg:max-h-[calc(100vh-3rem)] lg:overflow-y-auto">
+        <Section id="your-situation" title="Your situation" intro="About 30 seconds. Your answers stay in the link.">
           <Card>
             <Intake guide={guide} intake={intake} />
           </Card>
         </Section>
+      </aside>
 
+      <div className="min-w-0 space-y-12">
         {/* Recommendation */}
         <div className="space-y-3">
           <RecommendationCard rec={rec} />
@@ -126,6 +130,7 @@ function GuideBody({ guide, query }: { guide: Guide; query: Record<string, strin
                 <dd className="mt-1 text-lg font-semibold">
                   {score.difficulty ? `${score.difficulty}/5` : "Unknown"}
                 </dd>
+                {score.difficulty && <DifficultyMeter level={score.difficulty} />}
                 {score.difficulty && <dd className="text-sm text-zinc-600 dark:text-zinc-400">{DIFFICULTY_LABELS[score.difficulty]}</dd>}
               </div>
               <div>
@@ -403,13 +408,36 @@ function GuideBody({ guide, query }: { guide: Guide; query: Record<string, strin
             ))}
           </div>
         </Section>
+      </div>
     </div>
+  );
+}
+
+/** "an Xero"? No: by sound. Vowel sounds, plus letters said with a vowel sound ("an X", "an HR tool"). */
+function articleFor(name: string): "a" | "an" {
+  if (/^(uni|use|eu|one|uber|ufo)/i.test(name)) return "a";
+  if (/^[aeiou]/i.test(name)) return "an";
+  if (/^[fhlmnrsx]([^a-z]|$)/i.test(name) || /^[FHLMNRSX][A-Z]/.test(name)) return "an";
+  return "a";
+}
+
+/** Five small bars, filled up to the level: readable at a glance and in greyscale. */
+function DifficultyMeter({ level }: { level: number }) {
+  return (
+    <dd className="mt-1 flex gap-1" aria-hidden>
+      {[1, 2, 3, 4, 5].map((n) => (
+        <span
+          key={n}
+          className={`h-1.5 w-5 rounded-full ${n <= level ? "bg-zinc-800 dark:bg-zinc-200" : "bg-zinc-200 dark:bg-zinc-700"}`}
+        />
+      ))}
+    </dd>
   );
 }
 
 function GuideHeader({ guide }: { guide: Guide }) {
   return (
-    <header>
+    <header className="max-w-3xl">
       <p className="text-sm text-zinc-500">
         <Link href="/" className="hover:underline">
           OAuth Readiness Guides
@@ -417,7 +445,7 @@ function GuideHeader({ guide }: { guide: Guide }) {
         / {guide.appName}
       </p>
       <h1 className="mt-2 text-3xl font-bold tracking-tight sm:text-4xl">
-        Getting a {guide.appName} OAuth app ready for your agent
+        Getting {articleFor(guide.appName)} {guide.appName} OAuth app ready for your agent
       </h1>
       <p className="mt-3 text-zinc-600 dark:text-zinc-400">
         How hard it is, how long it takes (your work vs. waiting for approval), what can block you, and what an
