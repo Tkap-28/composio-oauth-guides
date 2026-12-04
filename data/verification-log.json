@@ -6,7 +6,10 @@
     "agentSaid": "PLAN.md hypothesis: gmail.send = Sensitive (verification only); gmail.readonly = Restricted (verification + CASA, renewed yearly).",
     "found": "Google's Gmail scopes page lists gmail.send as Sensitive and gmail.readonly, gmail.modify and https://mail.google.com/ as Restricted. Google's security assessment page says restricted-scope apps must pass an assessment every year.",
     "method": "source_check",
-    "source": { "url": "https://developers.google.com/workspace/gmail/api/auth/scopes", "title": "Choose Gmail API scopes" },
+    "source": {
+      "url": "https://developers.google.com/workspace/gmail/api/auth/scopes",
+      "title": "Choose Gmail API scopes"
+    },
     "outcome": "confirmed",
     "actionTaken": "Used as the two main Gmail use cases.",
     "checkedAt": "2026-12-04"
@@ -18,7 +21,10 @@
     "agentSaid": "PLAN.md demo script: 'launch on managed with send-only now, start verification in parallel, defer read.'",
     "found": "Composio's Gmail toolkit docs list https://mail.google.com/ (full mailbox access, Restricted) among the managed app's default scopes, so the managed app already covers reading the inbox.",
     "method": "source_check",
-    "source": { "url": "https://docs.composio.dev/toolkits/gmail", "title": "Composio docs: Gmail toolkit" },
+    "source": {
+      "url": "https://docs.composio.dev/toolkits/gmail",
+      "title": "Composio docs: Gmail toolkit"
+    },
     "outcome": "corrected",
     "actionTaken": "Recommendation now says reading the inbox can launch on Composio's managed app today; the months-long path applies only when the developer needs their own brand or a scope the managed app lacks. The plan also flags that managed asks send-only users for full mailbox access.",
     "checkedAt": "2026-12-04"
@@ -30,7 +36,10 @@
     "agentSaid": "Implied by the managed app's full-mailbox scope.",
     "found": "Composio's Gmail docs say users on managed auth hit Google's 'app is blocked' screen after adding gmail.settings.basic, and the fix is your own Google app verified for that scope.",
     "method": "source_check",
-    "source": { "url": "https://docs.composio.dev/toolkits/gmail", "title": "Composio docs: Gmail toolkit" },
+    "source": {
+      "url": "https://docs.composio.dev/toolkits/gmail",
+      "title": "Composio docs: Gmail toolkit"
+    },
     "outcome": "corrected",
     "actionTaken": "Added a 'Manage settings and filters' use case where the guide says Composio doesn't cover it.",
     "checkedAt": "2026-12-04"
@@ -42,7 +51,10 @@
     "agentSaid": "A third-party guide in search results said Google's FAQ puts it at roughly six weeks.",
     "found": "Google's restricted-scope verification page only says it 'can potentially take several weeks'. No exact figure was found on Google's pages.",
     "method": "source_check",
-    "source": { "url": "https://developers.google.com/identity/protocols/oauth2/production-readiness/restricted-scope-verification", "title": "Google: Restricted scope verification" },
+    "source": {
+      "url": "https://developers.google.com/identity/protocols/oauth2/production-readiness/restricted-scope-verification",
+      "title": "Google: Restricted scope verification"
+    },
     "outcome": "could_not_verify",
     "actionTaken": "The guide uses 2-6 weeks labelled 'inferred', which lowers the read path's confidence to low, and lists the exact duration as an unknown.",
     "checkedAt": "2026-12-04"
@@ -54,7 +66,10 @@
     "agentSaid": "Search summary attributed this to a Google developer page.",
     "found": "Confirmed on Google's page, but that page is in the Google Health API docs (its wording describes the general CASA process). Google's main Gmail and security-assessment pages give no timeline or price.",
     "method": "source_check",
-    "source": { "url": "https://developers.google.com/health/app-verification", "title": "Google Health API: App verification" },
+    "source": {
+      "url": "https://developers.google.com/health/app-verification",
+      "title": "Google Health API: App verification"
+    },
     "outcome": "confirmed",
     "actionTaken": "Used with a note naming where the figure comes from.",
     "checkedAt": "2026-12-04"
@@ -66,7 +81,10 @@
     "agentSaid": "A 2024 Google Groups post quoted in search results.",
     "found": "TAC Security's CASA page returned HTTP 403 to our fetch, so the price couldn't be checked. Two developer reports put Tier 2 at $540-$720/year.",
     "method": "source_check",
-    "source": { "url": "https://www.tacsecurity.com/google-casa-cloud-application-security-assessment/", "title": "TAC Security: Google CASA" },
+    "source": {
+      "url": "https://www.tacsecurity.com/google-casa-cloud-application-security-assessment/",
+      "title": "TAC Security: Google CASA"
+    },
     "outcome": "could_not_verify",
     "actionTaken": "Shown only as a developer report, separate from official figures.",
     "checkedAt": "2026-12-04"
@@ -78,7 +96,10 @@
     "agentSaid": "Our first draft of recommendation rule 6 said 'Start the security assessment today'.",
     "found": "Google's security assessment page says Google's Trust and Safety team contacts you when it's time to start, as the final step of restricted-scope review.",
     "method": "source_check",
-    "source": { "url": "https://support.google.com/cloud/answer/13465431", "title": "Google Cloud Help: Security Assessment" },
+    "source": {
+      "url": "https://support.google.com/cloud/answer/13465431",
+      "title": "Google Cloud Help: Security Assessment"
+    },
     "outcome": "corrected",
     "actionTaken": "Rule 6 now starts only the first waiting gate today; later ones are listed as 'Then …'.",
     "checkedAt": "2026-12-04"
@@ -90,9 +111,162 @@
     "agentSaid": "Assumed a single documented URI.",
     "found": "Composio's Gmail toolkit page gives a v1 URL (api/v1/auth-apps/add); its white-labeling page gives a v3 URL (api/v3/toolkits/auth/callback) and warns some defaults still use v1.",
     "method": "source_check",
-    "source": { "url": "https://docs.composio.dev/docs/authentication/white-labeling-authentication", "title": "Composio docs: White-labeling authentication" },
+    "source": {
+      "url": "https://docs.composio.dev/docs/authentication/white-labeling-authentication",
+      "title": "Composio docs: White-labeling authentication"
+    },
     "outcome": "could_not_verify",
     "actionTaken": "Guide uses the v3 URL, lists the conflict as an unknown, and the drafted support email asks Composio.",
+    "checkedAt": "2026-12-04"
+  },
+  {
+    "id": "gmail-agent-draft-agreement",
+    "app": "Gmail",
+    "claim": "The live agent, researching Gmail from scratch, reaches the same core facts as our hand-researched guide.",
+    "agentSaid": "Agent draft (Opus 5.5): gmail.send Sensitive; gmail.readonly and gmail.modify Restricted; 100 test users in Testing; authorizations expire after 7 days; CASA required when a server handles restricted data; Internal app for Workspace orgs.",
+    "found": "All six match our guide and Google's pages (scopes page, Manage App Audience, Security Assessment, verification exceptions).",
+    "method": "source_check",
+    "source": {
+      "url": "https://developers.google.com/workspace/gmail/api/auth/scopes",
+      "title": "Choose Gmail API scopes (+ Google Cloud Help pages)"
+    },
+    "outcome": "confirmed",
+    "actionTaken": "None needed. This is the baseline for trusting live guides on similar providers.",
+    "checkedAt": "2026-12-04"
+  },
+  {
+    "id": "gmail-composio-contacts-scopes",
+    "app": "Gmail",
+    "claim": "Composio's managed Gmail app requests only full mailbox access plus basic profile scopes.",
+    "agentSaid": "Our hand-researched guide listed 3 managed scopes. The agent's draft listed 6, adding People API contacts scopes.",
+    "found": "Composio's Gmail page lists People API read scopes such as contacts.readonly, contacts.other.readonly and user.emails.read among the defaults. The agent was right; our guide was incomplete.",
+    "method": "source_check",
+    "source": {
+      "url": "https://docs.composio.dev/toolkits/gmail",
+      "title": "Composio docs: Gmail toolkit"
+    },
+    "outcome": "corrected",
+    "actionTaken": "Added the three contacts scopes to the Gmail guide's managed-scope list.",
+    "checkedAt": "2026-12-04"
+  },
+  {
+    "id": "gmail-sensitive-review-forum",
+    "app": "Gmail",
+    "claim": "Sensitive-scope (send-only) reviews run 4-9+ weeks, per several forum threads.",
+    "agentSaid": "The agent cited this to Google's OAuth App Verification Help Center and said several 2026 threads reported it, including a send-only app.",
+    "found": "Our fact-check pass flagged that the Help Center page gives no timeline. Reading the forum ourselves: one thread (21 Oct 2026) is a gmail.send-only app pending 9+ weeks after its 19 Aug submission, past the 4-6 week window its Verification Center showed. The second thread the agent cited is about Google admin scopes, not Gmail.",
+    "method": "source_check",
+    "source": {
+      "url": "https://discuss.google.dev/t/oauth-verification-being-verified-9-weeks-no-trust-safety-email-received/406882",
+      "title": "Google Developer forums: verification pending 9+ weeks"
+    },
+    "outcome": "corrected",
+    "actionTaken": "Added to the Gmail guide as a developer report with sample size 1 (a risk and a timeline driver), separate from Google's official 'up to 10 days'.",
+    "checkedAt": "2026-12-04"
+  },
+  {
+    "id": "gmail-metadata-combination",
+    "app": "Gmail",
+    "claim": "gmail.metadata can't be combined with content scopes in the same request.",
+    "agentSaid": "Agent draft risk, cited to Composio's Gmail page.",
+    "found": "The cited page only has an FAQ title about avoiding gmail.metadata for full content. It doesn't state this rule, and we found no Google page that does.",
+    "method": "source_check",
+    "source": {
+      "url": "https://docs.composio.dev/toolkits/gmail",
+      "title": "Composio docs: Gmail toolkit"
+    },
+    "outcome": "could_not_verify",
+    "actionTaken": "Not added to the Gmail guide. The fact-check pass had already downgraded it to inferred.",
+    "checkedAt": "2026-12-04"
+  },
+  {
+    "id": "slack-unrendered-scopes-page",
+    "app": "Slack",
+    "claim": "Slack's scopes page doesn't support the agent's descriptions of app_mentions:read and related scopes.",
+    "agentSaid": "Our fact-check pass marked 2 claims 'not supported' because the fetched scopes page showed only an intro and navigation.",
+    "found": "The scope table on Slack's page renders with JavaScript, which the page reader can't run. The claims weren't disproved; the checker couldn't see the table.",
+    "method": "source_check",
+    "source": {
+      "url": "https://docs.slack.dev/reference/scopes/",
+      "title": "Slack: Scopes reference"
+    },
+    "outcome": "corrected",
+    "actionTaken": "Fact-checker instructions changed: missing or unrendered content now means 'couldn't read the page', never 'not supported'.",
+    "checkedAt": "2026-12-04"
+  },
+  {
+    "id": "calendly-managed-scopes-unknown",
+    "app": "Calendly",
+    "claim": "Because Composio's docs don't list its managed Calendly app's scopes, the plan should skip Composio and say 'register your own app'.",
+    "agentSaid": "Our first recommendation rules required known managed scopes, so the Calendly plan said 'Register your own Calendly app now'.",
+    "found": "Composio's directory and Calendly toolkit page both say Composio manages Calendly OAuth. Only the scope list is missing, which a developer can check in minutes.",
+    "method": "source_check",
+    "source": {
+      "url": "https://docs.composio.dev/toolkits/calendly",
+      "title": "Composio docs: Calendly toolkit"
+    },
+    "outcome": "corrected",
+    "actionTaken": "The rules now say 'Try Composio's managed app first; check it grants the permissions you need' (medium confidence) instead of skipping managed.",
+    "checkedAt": "2026-12-04"
+  },
+  {
+    "id": "calendly-pat-as-use-case",
+    "app": "Calendly",
+    "claim": "'Personal access token for your own account' is an OAuth use case.",
+    "agentSaid": "The first Calendly run made a personal access token one of the guide's OAuth paths, so the plan said 'Register your own Calendly app' for it.",
+    "found": "Calendly's authentication overview describes personal access tokens as a separate, single-account option, not an OAuth app.",
+    "method": "source_check",
+    "source": {
+      "url": "https://developer.calendly.com/docs/authentication/overview",
+      "title": "Calendly: Authentication overview"
+    },
+    "outcome": "corrected",
+    "actionTaken": "Research instructions: non-OAuth options go in 'other ways to connect', not in use cases; labels are 2-5 words.",
+    "checkedAt": "2026-12-04"
+  },
+  {
+    "id": "xero-invented-approval-wait",
+    "app": "Xero",
+    "claim": "A small Xero integration means '0-1 days of waiting for approval'.",
+    "agentSaid": "The live Xero plan said '...then 0-1 days of waiting for approval' and 'start the developer account today so the clock starts'.",
+    "found": "Xero's getting-started guide has no review for creating an app; the 0-1 days came from our own generic default for signing up to a developer account.",
+    "method": "source_check",
+    "source": {
+      "url": "https://developer.xero.com/documentation/getting-started-guide/",
+      "title": "Xero: Getting started guide"
+    },
+    "outcome": "corrected",
+    "actionTaken": "Developer-account sign-up now adds no wait by default, and plans say 'for approval' only when a provider actually reviews something.",
+    "checkedAt": "2026-12-04"
+  },
+  {
+    "id": "xero-tier-cap-as-approval-cap",
+    "app": "Xero",
+    "claim": "Xero's 5-organisation limit for new apps lifts when Xero approves the app.",
+    "agentSaid": "The first live Xero run filed the limit as a 'user cap until approved', which scored a no-review path as 3/5 'Light review'.",
+    "found": "Xero's pricing page ties connection limits to paid tiers: the limit lifts when you pay, not when Xero approves you.",
+    "method": "source_check",
+    "source": {
+      "url": "https://developer.xero.com/pricing",
+      "title": "Xero Developer: Pricing"
+    },
+    "outcome": "corrected",
+    "actionTaken": "Research instructions: a limit that lifts when you pay is a paid-tier hurdle. The refreshed Xero guide now scores that path 2/5 with no review.",
+    "checkedAt": "2026-12-04"
+  },
+  {
+    "id": "github-zero-wait-confidence",
+    "app": "GitHub",
+    "claim": "GitHub OAuth app registration is low confidence.",
+    "agentSaid": "Every GitHub path showed low confidence: the agent labelled its 'no wait' for the self-serve form as inferred, and our scoring treated any inferred time as low confidence.",
+    "found": "GitHub's docs describe registration as a form with no review; an inferred 'no wait' on a step that never waits changes nothing.",
+    "method": "source_check",
+    "source": {
+      "url": "https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/creating-an-oauth-app",
+      "title": "GitHub Docs: Creating an OAuth app"
+    },
+    "outcome": "corrected",
+    "actionTaken": "Scoring rule fixed: an inferred zero wait on a gate that never waits doesn't lower confidence. GitHub paths now score high.",
     "checkedAt": "2026-12-04"
   }
 ]

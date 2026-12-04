@@ -96,7 +96,8 @@ export async function research(
     stage: "research",
     system: SYSTEM,
     user,
-    tools: [webSearchTool(8), webFetchTool(10)],
+    // 8 page reads: runs with 10 took up to 3 min 52 s of the 4 min 40 s budget when five ran at once.
+    tools: [webSearchTool(8), webFetchTool(8)],
     submit: {
       name: "submit_guide",
       description: "Submit the complete researched guide. Call once, at the end.",

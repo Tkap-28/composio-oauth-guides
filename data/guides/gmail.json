@@ -30,7 +30,10 @@
     "managedScopes": [
       "https://mail.google.com/",
       "https://www.googleapis.com/auth/userinfo.email",
-      "https://www.googleapis.com/auth/userinfo.profile"
+      "https://www.googleapis.com/auth/userinfo.profile",
+      "https://www.googleapis.com/auth/contacts.readonly",
+      "https://www.googleapis.com/auth/contacts.other.readonly",
+      "https://www.googleapis.com/auth/user.emails.read"
     ],
     "whenToBringYourOwn": [
       "you need a dedicated Google API quota instead of sharing the managed app's",
@@ -44,7 +47,7 @@
         "url": "https://docs.composio.dev/toolkits/gmail",
         "sourceTitle": "Composio docs: Gmail toolkit",
         "checkedAt": "2026-12-04",
-        "note": "Lists Composio-managed OAuth as available for Gmail. Default scopes include https://mail.google.com/ (full mailbox access), userinfo.email, userinfo.profile and People API read scopes. Managed connections share Google's quota."
+        "note": "Lists Composio-managed OAuth as available for Gmail. Default scopes: https://mail.google.com/ (full mailbox access), userinfo.email, userinfo.profile, and People API read scopes such as contacts.readonly, contacts.other.readonly and user.emails.read. Managed connections share Google's quota."
       },
       {
         "type": "official_docs",
@@ -152,6 +155,16 @@
             "type": "official_docs",
             "url": "https://support.google.com/cloud/answer/15549945",
             "checkedAt": "2026-12-04"
+          }
+        },
+        {
+          "text": "Reviews can take far longer than Google's estimate: one developer reported a send-only app still waiting 9+ weeks after submission (Oct 2026).",
+          "evidence": {
+            "type": "developer_reports",
+            "url": "https://discuss.google.dev/t/oauth-verification-being-verified-9-weeks-no-trust-safety-email-received/406882",
+            "sourceTitle": "Google Developer forums: OAuth verification 'being verified' 9+ weeks (21 Oct 2026)",
+            "checkedAt": "2026-12-04",
+            "note": "One report (sample size 1, Oct 2026): a gmail.send-only app submitted 19 Aug 2026 was still pending 9+ weeks later, past the 4-6 week window its Verification Center showed. Branding was approved 8 Sep; scope checks were still pending. No resolution posted."
           }
         }
       ]
@@ -697,6 +710,17 @@
       }
     },
     {
+      "risk": "Verification can stall well past Google's estimate. In October 2026 a developer reported a gmail.send-only app still pending 9+ weeks after submission, with no email from Google's review team.",
+      "mitigation": "Submit as early as possible, keep the project's contact inbox monitored, pilot with up to 100 test users meanwhile, and follow up from the Verification Center.",
+      "evidence": {
+        "type": "developer_reports",
+        "url": "https://discuss.google.dev/t/oauth-verification-being-verified-9-weeks-no-trust-safety-email-received/406882",
+        "sourceTitle": "Google Developer forums: OAuth verification 'being verified' 9+ weeks (21 Oct 2026)",
+        "checkedAt": "2026-12-04",
+        "note": "One report (sample size 1, Oct 2026): a gmail.send-only app submitted 19 Aug 2026 was still pending 9+ weeks later, past the 4-6 week window its Verification Center showed. Branding was approved 8 Sep; scope checks were still pending. No resolution posted."
+      }
+    },
+    {
       "risk": "Composio's managed Gmail app requests full mailbox access (https://mail.google.com/), even if your agent only sends email, so users see a broad permission request.",
       "mitigation": "If that request puts users off, use your own app with only gmail.send.",
       "evidence": {
@@ -879,6 +903,12 @@
     {
       "url": "https://github.com/substrat-run/substrat/issues/3566",
       "title": "GitHub issue: Google OAuth verification and a CASA decision (Nov 2026)",
+      "checkedAt": "2026-12-04",
+      "type": "developer_reports"
+    },
+    {
+      "url": "https://discuss.google.dev/t/oauth-verification-being-verified-9-weeks-no-trust-safety-email-received/406882",
+      "title": "Google Developer forums: OAuth verification 'being verified' 9+ weeks (21 Oct 2026)",
       "checkedAt": "2026-12-04",
       "type": "developer_reports"
     }
