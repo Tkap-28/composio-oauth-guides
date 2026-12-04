@@ -87,7 +87,10 @@ function confidenceFor(path: Path, parts: GateBreakdown[]): { confidence: Confid
   const low: string[] = [];
   for (const g of path.gates) {
     if (WEAK.includes(g.evidence.type)) low.push(`The "${g.gate}" gate is ${g.evidence.type}, not confirmed.`);
-    if (g.time && WEAK.includes(g.time.evidence.type))
+    // An unconfirmed "no wait" on a gate that never waits (a form, a sign-up) changes nothing,
+    // so it shouldn't drag confidence down (found on the GitHub run: every path showed "low").
+    const zeroOnZero = g.time?.wait?.maxDays === 0 && GATE_DEFAULTS[g.gate].wait.maxDays === 0;
+    if (g.time && WEAK.includes(g.time.evidence.type) && !zeroOnZero)
       low.push(`The time figure for "${g.gate}" is ${g.time.evidence.type}.`);
   }
   if (low.length) return { confidence: "low", reasons: low };

@@ -24,8 +24,17 @@ import { AgentError, type Emit, type Stage } from "./events";
 
 export const MODEL = process.env.ANTHROPIC_MODEL || "claude-opus-5-5";
 
-/** List prices (USD) used for the cost estimate shown with each guide. Opus 5.5. */
-const PRICE = { inputPerM: 4, outputPerM: 20, cacheReadPerM: 0.2, cacheWritePerM: 5, perSearch: 0.01 };
+/**
+ * List prices (USD per million tokens) for the cost estimate shown with each
+ * guide. Cache writes are 1.25x input. Web search is $10 per 1,000 searches.
+ * Unknown models fall back to Opus 5.5 prices (the higher estimate).
+ */
+const PRICES: Record<string, { inputPerM: number; outputPerM: number; cacheReadPerM: number; cacheWritePerM: number }> = {
+  "claude-opus-5-5": { inputPerM: 4, outputPerM: 20, cacheReadPerM: 0.2, cacheWritePerM: 5 },
+  "claude-sonnet-5-5": { inputPerM: 2, outputPerM: 10, cacheReadPerM: 0.1, cacheWritePerM: 2.5 },
+};
+const PER_SEARCH = 0.01;
+const PRICE = PRICES[MODEL] ?? PRICES["claude-opus-5-5"];
 
 let client: Anthropic | undefined;
 const anthropic = () => (client ??= new Anthropic());
@@ -73,7 +82,7 @@ export function estimateCostUsd(u: Usage): number {
       u.cacheReadTokens * PRICE.cacheReadPerM +
       u.cacheWriteTokens * PRICE.cacheWritePerM) /
       1_000_000 +
-    u.webSearches * PRICE.perSearch;
+    u.webSearches * PER_SEARCH;
   return Math.round(usd * 100) / 100;
 }
 

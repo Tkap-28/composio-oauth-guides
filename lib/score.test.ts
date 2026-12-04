@@ -129,6 +129,14 @@ describe("confidence", () => {
     expect(scorePath(path([g])).confidence).toBe("low");
   });
 
+  it("an inferred 'no wait' on a gate that never waits doesn't lower confidence", () => {
+    const g = gate("self_serve", { time: { wait: { minDays: 0, maxDays: 0 }, evidence: ev("inferred") } });
+    expect(scorePath(path([g])).confidence).toBe("high");
+    // ...but an inferred "no wait" on a gate that normally waits (a review) still does
+    const r = gate("app_review", { time: { wait: { minDays: 0, maxDays: 0 }, evidence: ev("inferred") } });
+    expect(scorePath(path([r])).confidence).toBe("low");
+  });
+
   it("medium if a time figure rests on developer reports (never higher)", () => {
     const g = gate("app_review", {
       time: { wait: { minDays: 7, maxDays: 28 }, evidence: ev("developer_reports") },
