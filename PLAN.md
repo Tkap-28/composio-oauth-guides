@@ -209,6 +209,17 @@ official developer docs domain, and whether it supports OAuth at all. If the nam
 ambiguous, ask the user to pick. If the app has no OAuth, return early with a short guide:
 "No OAuth: use API key / PAT instead," with evidence.
 
+**Optional task description (decision 2026-12-04).** Next to the app name, the developer can
+type what their agent should do in the app (e.g. "read new invoices and post a summary").
+The use case decides the timeline, so this is the most valuable context we can collect.
+- The research stage uses it to find the exact permissions that task needs, and makes it
+  one of the guide's paths (still 1–3 paths in total).
+- The model only maps the description to scopes, with evidence; code still computes the
+  plan (rule 3). The guide shows the mapping and its reasoning so the developer can check it.
+- If the description is empty, research the 1–3 most common use cases, as before.
+- Caching: reuse a cached guide only if one of its paths covers the described task;
+  otherwise research that task and add it as a path.
+
 **Stage 2 — Probe (≈5s, real checks with no credentials).** These count as `tested` evidence:
 - Fetch `/.well-known/openid-configuration` and `/.well-known/oauth-authorization-server`
   on likely domains, and record the endpoints found.
@@ -251,9 +262,10 @@ short, run the job in the background and have the page poll for the result.
 
 ## 6. Pages
 
-1. **`/` Home.** Search box ("App name or website"), the library grid (app, difficulty
-   badge, wait-time range), and a one-line explanation of what this is.
-2. **`/generate?app=…` Live generation.** A stage checklist that fills in as events stream:
+1. **`/` Home.** Search box ("App name or website") plus an optional "What should your agent
+   do in this app?" box, the library grid (app, difficulty badge, wait-time range), and a
+   one-line explanation of what this is.
+2. **`/generate?app=…&task=…` Live generation.** A stage checklist that fills in as events stream:
    resolving → probing → researching (show the URLs it reads) → verifying → scoring.
    This is the screen they'll watch live in the interview, so make the agent's work visible.
 3. **`/guides/[slug]` The guide.** Sections in this order:
@@ -283,10 +295,15 @@ short, run the job in the background and have the page poll for the result.
 | GitHub | Self-serve, minutes | Baseline: the easy case |
 | Gmail (Google) | Scope tiers: send = sensitive, read = restricted + CASA | Shows the use-case selector changing the timeline |
 | Slack | Distribution, plus Marketplace vs. non-Marketplace rate limits | Links to Composio's own Standard/Legacy managed apps |
-| HubSpot | Developer account + app setup | Account-gated, no heavy review |
+| X (Twitter) | Not Composio-managed; paid API tier (verify on X's current docs) | The common case: bring your own app, and it costs money |
 | LinkedIn | Partner program for some APIs | Gated access with uncertain timing |
 
-Alternates if one is blocked: X (paid tier), Meta/Instagram (business verification).
+Decision (2026-12-04): X replaces HubSpot. Composio's [managed OAuth directory](https://docs.composio.dev/toolkits/managed-auth)
+lists 139 toolkits with Composio-managed OAuth and 548 where the developer must bring their own app,
+but all five original picks were managed. X is BYO, so the library now shows the case most developers
+actually face. HubSpot's challenge (a developer account) was the mildest of the five.
+
+Alternates if one is blocked: Xero (BYO), Meta/Instagram (business verification), HubSpot.
 
 ## 8. Human verification (Tejas does this, ~1.5h)
 
@@ -296,9 +313,13 @@ Free accounts only. Do not submit anything for real approval. Keep secrets out o
    `gmail.send` and `gmail.readonly` and screenshot how the console labels each tier.
    Note the test-user limit and the "unverified app" behaviour.
 3. **Slack:** create an app and look at the distribution / Marketplace requirements.
-4. **HubSpot:** create a developer account and an app.
-5. Optional: use a browser agent (Claude in Chrome) to fill the forms while Tejas handles
-   sign-in. This shows "agent attempts setup, human takes over at login."
+4. **X:** create a developer account and an app; record which API tier is needed and its price.
+5. **Required: agent attempts first.** For every app above, a browser agent (Claude in Chrome)
+   drives the real setup forms before Tejas does anything by hand. Tejas only signs in, and
+   only he clicks final submit/create buttons. Record for each step: did the agent complete it,
+   where did it stop, and why (login, CAPTCHA, payment, legal acceptance, a judgment call).
+   This becomes `tested` evidence and is the ground truth for each step's 🤖/👤 owner tag.
+   (Assignment: "Use agents to investigate and attempt as much of the setup process as practical.")
 
 For each one, compare the agent's guide with what actually happened. Log every difference
 in `/data/verification-log.json`, fix the guide, and mark it `human_verified`. If the agent
@@ -311,8 +332,8 @@ was wrong, adjust the research prompt and note the change.
 | 0 | Accounts + project setup: GitHub repo, Vercel, Anthropic API key, optional Composio key, Next.js app deployed as "hello world" | 30m | A live URL loads |
 | 1 | Schema + scoring + recommendation rules (with tests) + one hand-written Gmail guide rendered on `/guides/gmail` with intake | 1.5h | Changing intake answers changes the recommended plan |
 | 2 | Agent pipeline (resolve → probe → research → verify → score) + streaming `/generate` page | 2h | Typing "Calendly" produces a saved guide at a URL |
-| 3 | Generate the 5 library guides with the agent; human verification (§8); verification log | 1.5h | `/evidence` shows real corrections |
-| 4 | Home page, share bar, Markdown export, evidence chips, polish (cut "copy for coding agent" and print if short on time) | 45m | Guide can be shared and read without explanation |
+| 3 | Generate the 5 library guides with the agent; agent setup attempts + human verification (§8); verification log | 1.5h | `/evidence` shows real corrections and where the agent handed over |
+| 4 | Home page, share bar, Markdown export, evidence chips, polish (cut "copy for coding agent" and print if short on time). Stretch: on library guides, an optional "describe it in your own words" box that maps the description to a use case and shows the mapping for the developer to confirm | 45m | Guide can be shared and read without explanation |
 | 5 | Dry-run 8 unfamiliar apps (e.g. Calendly, Zoho CRM, Xero, Canva, Strava, Airtable, an API-key-only app, a nonexistent app); fix failures; README | 1h | No crashes; honest failure messages |
 
 ## 10. Edge cases the agent must handle

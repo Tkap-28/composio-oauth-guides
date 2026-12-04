@@ -1,0 +1,98 @@
+[
+  {
+    "id": "gmail-scope-tiers",
+    "app": "Gmail",
+    "claim": "Sending is a Sensitive scope; reading is Restricted and needs a security assessment.",
+    "agentSaid": "PLAN.md hypothesis: gmail.send = Sensitive (verification only); gmail.readonly = Restricted (verification + CASA, renewed yearly).",
+    "found": "Google's Gmail scopes page lists gmail.send as Sensitive and gmail.readonly, gmail.modify and https://mail.google.com/ as Restricted. Google's security assessment page says restricted-scope apps must pass an assessment every year.",
+    "method": "source_check",
+    "source": { "url": "https://developers.google.com/workspace/gmail/api/auth/scopes", "title": "Choose Gmail API scopes" },
+    "outcome": "confirmed",
+    "actionTaken": "Used as the two main Gmail use cases.",
+    "checkedAt": "2026-12-04"
+  },
+  {
+    "id": "gmail-managed-covers-read",
+    "app": "Gmail",
+    "claim": "On Composio's managed app, a developer can only start with send-only and must add inbox reading later.",
+    "agentSaid": "PLAN.md demo script: 'launch on managed with send-only now, start verification in parallel, defer read.'",
+    "found": "Composio's Gmail toolkit docs list https://mail.google.com/ (full mailbox access, Restricted) among the managed app's default scopes, so the managed app already covers reading the inbox.",
+    "method": "source_check",
+    "source": { "url": "https://docs.composio.dev/toolkits/gmail", "title": "Composio docs: Gmail toolkit" },
+    "outcome": "corrected",
+    "actionTaken": "Recommendation now says reading the inbox can launch on Composio's managed app today; the months-long path applies only when the developer needs their own brand or a scope the managed app lacks. The plan also flags that managed asks send-only users for full mailbox access.",
+    "checkedAt": "2026-12-04"
+  },
+  {
+    "id": "gmail-settings-not-managed",
+    "app": "Gmail",
+    "claim": "Composio's managed Gmail app covers every Gmail use case.",
+    "agentSaid": "Implied by the managed app's full-mailbox scope.",
+    "found": "Composio's Gmail docs say users on managed auth hit Google's 'app is blocked' screen after adding gmail.settings.basic, and the fix is your own Google app verified for that scope.",
+    "method": "source_check",
+    "source": { "url": "https://docs.composio.dev/toolkits/gmail", "title": "Composio docs: Gmail toolkit" },
+    "outcome": "corrected",
+    "actionTaken": "Added a 'Manage settings and filters' use case where the guide says Composio doesn't cover it.",
+    "checkedAt": "2026-12-04"
+  },
+  {
+    "id": "gmail-restricted-review-time",
+    "app": "Gmail",
+    "claim": "Restricted-scope verification takes about six weeks.",
+    "agentSaid": "A third-party guide in search results said Google's FAQ puts it at roughly six weeks.",
+    "found": "Google's restricted-scope verification page only says it 'can potentially take several weeks'. No exact figure was found on Google's pages.",
+    "method": "source_check",
+    "source": { "url": "https://developers.google.com/identity/protocols/oauth2/production-readiness/restricted-scope-verification", "title": "Google: Restricted scope verification" },
+    "outcome": "could_not_verify",
+    "actionTaken": "The guide uses 2-6 weeks labelled 'inferred', which lowers the read path's confidence to low, and lists the exact duration as an unknown.",
+    "checkedAt": "2026-12-04"
+  },
+  {
+    "id": "gmail-casa-time-cost",
+    "app": "Gmail",
+    "claim": "A CASA assessment takes 2-3 weeks (tier 2) or 4-6 weeks (tier 3) and costs $500-$4,500 in assessor fees.",
+    "agentSaid": "Search summary attributed this to a Google developer page.",
+    "found": "Confirmed on Google's page, but that page is in the Google Health API docs (its wording describes the general CASA process). Google's main Gmail and security-assessment pages give no timeline or price.",
+    "method": "source_check",
+    "source": { "url": "https://developers.google.com/health/app-verification", "title": "Google Health API: App verification" },
+    "outcome": "confirmed",
+    "actionTaken": "Used with a note naming where the figure comes from.",
+    "checkedAt": "2026-12-04"
+  },
+  {
+    "id": "gmail-casa-tac-price",
+    "app": "Gmail",
+    "claim": "TAC Security publishes a $540/year price for a Tier 2 CASA assessment.",
+    "agentSaid": "A 2024 Google Groups post quoted in search results.",
+    "found": "TAC Security's CASA page returned HTTP 403 to our fetch, so the price couldn't be checked. Two developer reports put Tier 2 at $540-$720/year.",
+    "method": "source_check",
+    "source": { "url": "https://www.tacsecurity.com/google-casa-cloud-application-security-assessment/", "title": "TAC Security: Google CASA" },
+    "outcome": "could_not_verify",
+    "actionTaken": "Shown only as a developer report, separate from official figures.",
+    "checkedAt": "2026-12-04"
+  },
+  {
+    "id": "gmail-casa-start-time",
+    "app": "Gmail",
+    "claim": "Developers should start the security assessment on day one, alongside the review.",
+    "agentSaid": "Our first draft of recommendation rule 6 said 'Start the security assessment today'.",
+    "found": "Google's security assessment page says Google's Trust and Safety team contacts you when it's time to start, as the final step of restricted-scope review.",
+    "method": "source_check",
+    "source": { "url": "https://support.google.com/cloud/answer/13465431", "title": "Google Cloud Help: Security Assessment" },
+    "outcome": "corrected",
+    "actionTaken": "Rule 6 now starts only the first waiting gate today; later ones are listed as 'Then …'.",
+    "checkedAt": "2026-12-04"
+  },
+  {
+    "id": "composio-redirect-uri",
+    "app": "Gmail",
+    "claim": "Composio documents one redirect URI for a custom Google OAuth app.",
+    "agentSaid": "Assumed a single documented URI.",
+    "found": "Composio's Gmail toolkit page gives a v1 URL (api/v1/auth-apps/add); its white-labeling page gives a v3 URL (api/v3/toolkits/auth/callback) and warns some defaults still use v1.",
+    "method": "source_check",
+    "source": { "url": "https://docs.composio.dev/docs/authentication/white-labeling-authentication", "title": "Composio docs: White-labeling authentication" },
+    "outcome": "could_not_verify",
+    "actionTaken": "Guide uses the v3 URL, lists the conflict as an unknown, and the drafted support email asks Composio.",
+    "checkedAt": "2026-12-04"
+  }
+]
