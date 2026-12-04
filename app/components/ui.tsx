@@ -32,9 +32,18 @@ export function Card({ children, className = "" }: { children: ReactNode; classN
 }
 
 const OWNER: Record<Owner, { label: string; className: string }> = {
-  agent: { label: "🤖 Agent", className: "bg-indigo-50 text-indigo-800 dark:bg-indigo-950 dark:text-indigo-200" },
-  human: { label: "👤 You", className: "bg-zinc-100 text-zinc-800 dark:bg-zinc-800 dark:text-zinc-200" },
-  either: { label: "🤖/👤 Either", className: "bg-teal-50 text-teal-800 dark:bg-teal-950 dark:text-teal-200" },
+  agent: {
+    label: "🤖 Agent",
+    className: "bg-indigo-50 text-indigo-800 dark:bg-indigo-950 dark:text-indigo-200",
+  },
+  human: {
+    label: "👤 You",
+    className: "bg-zinc-100 text-zinc-800 dark:bg-zinc-800 dark:text-zinc-200",
+  },
+  either: {
+    label: "🤖/👤 Either",
+    className: "bg-teal-50 text-teal-800 dark:bg-teal-950 dark:text-teal-200",
+  },
 };
 
 export function OwnerTag({ owner }: { owner: Owner }) {
@@ -58,4 +67,24 @@ export function ConfidenceBadge({ level }: { level: Confidence }) {
       {level[0].toUpperCase() + level.slice(1)} confidence
     </span>
   );
+}
+
+/** Five small bars filled up to the level: readable at a glance and in greyscale. */
+export function DifficultyMeter({ level, size = "md" }: { level: number; size?: "sm" | "md" }) {
+  const w = size === "sm" ? "w-3" : "w-5";
+  return (
+    <span className="inline-flex gap-1" role="img" aria-label={`Difficulty ${level} of 5`}>
+      {[1, 2, 3, 4, 5].map((n) => (
+        <span
+          key={n}
+          className={`h-1.5 ${w} rounded-full ${n <= level ? "bg-zinc-800 dark:bg-zinc-200" : "bg-zinc-200 dark:bg-zinc-700"}`}
+        />
+      ))}
+    </span>
+  );
+}
+
+/** Straight double quotes around a phrase become curly ones: "Read the inbox" -> “Read the inbox”. */
+export function smartQuotes(text: string): string {
+  return text.replace(/"([^"]+)"/g, "“$1”");
 }

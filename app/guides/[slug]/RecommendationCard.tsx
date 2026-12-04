@@ -1,12 +1,33 @@
 import { EvidenceChip } from "@/app/components/EvidenceChip";
-import { ConfidenceBadge, OwnerTag } from "@/app/components/ui";
+import { ConfidenceBadge, OwnerTag, smartQuotes } from "@/app/components/ui";
 import type { Recommendation } from "@/lib/schema";
 
 const STAGE_TITLES = {
   now: { title: "Now", hint: "Do this first." },
-  in_parallel: { title: "In parallel", hint: "Start these today so the waiting clock is running." },
+  in_parallel: {
+    title: "In parallel",
+    hint: "Start these today so the waiting clock is running.",
+  },
   later: { title: "Later", hint: "Only when the trigger happens." },
 } as const;
+
+/**
+ * The first sentence is the headline; anything after it (e.g. "Pilot with up
+ * to 100 test users meanwhile.") becomes a quieter subtitle, so the main
+ * instruction scans in one line of thought.
+ */
+function HeadlineText({ text }: { text: string }) {
+  const m = smartQuotes(text).match(/^(.+?\.)\s+([A-Z][\s\S]*)$/);
+  const [title, subtitle] = m ? [m[1], m[2]] : [smartQuotes(text), undefined];
+  return (
+    <>
+      <p className="mt-2 text-xl font-semibold leading-snug tracking-tight text-zinc-900 sm:text-2xl dark:text-zinc-50">
+        {title}
+      </p>
+      {subtitle && <p className="mt-2 text-base leading-relaxed text-zinc-600 dark:text-zinc-400">{subtitle}</p>}
+    </>
+  );
+}
 
 export function RecommendationCard({ rec }: { rec: Recommendation }) {
   return (
@@ -26,7 +47,7 @@ export function RecommendationCard({ rec }: { rec: Recommendation }) {
         <p className="text-xs font-semibold uppercase tracking-wide text-zinc-500">Recommended plan</p>
         <ConfidenceBadge level={rec.confidence} />
       </div>
-      <p className="mt-2 text-xl font-semibold leading-snug tracking-tight sm:text-2xl">{rec.headline}</p>
+      <HeadlineText text={rec.headline} />
 
       <div className="mt-6 space-y-6">
         {(["now", "in_parallel", "later"] as const).map((when) => {
@@ -40,11 +61,11 @@ export function RecommendationCard({ rec }: { rec: Recommendation }) {
               </p>
               <ul className="mt-2 space-y-3 border-l-2 border-zinc-200 pl-4 dark:border-zinc-700">
                 {stages.map((s, i) => (
-                  <li key={i} className="text-[15px]">
-                    <p className="leading-relaxed text-zinc-800 dark:text-zinc-200">{s.action}</p>
+                  <li key={i} className="text-base">
+                    <p className="leading-relaxed text-zinc-800 dark:text-zinc-200">{smartQuotes(s.action)}</p>
                     {s.trigger && (
                       <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-400">
-                        <span className="font-medium">Trigger:</span> {s.trigger}
+                        <span className="font-medium">Trigger:</span> {smartQuotes(s.trigger)}
                       </p>
                     )}
                     <div className="mt-1.5 flex flex-wrap items-center gap-2">
@@ -65,7 +86,7 @@ export function RecommendationCard({ rec }: { rec: Recommendation }) {
           <ul className="mt-2 space-y-1.5 text-sm">
             {rec.why.map((w, i) => (
               <li key={i} className="leading-relaxed">
-                {w.text} <EvidenceChip evidence={w.evidence} />
+                {smartQuotes(w.text)} <EvidenceChip evidence={w.evidence} />
               </li>
             ))}
           </ul>
@@ -78,7 +99,7 @@ export function RecommendationCard({ rec }: { rec: Recommendation }) {
           <ul className="mt-2 space-y-1.5 text-sm">
             {rec.alternativesConsidered.map((a) => (
               <li key={a.option} className="leading-relaxed">
-                <span className="font-medium">{a.option}:</span> {a.whyNot}
+                <span className="font-medium">{a.option}:</span> {smartQuotes(a.whyNot)}
               </li>
             ))}
           </ul>
@@ -91,7 +112,7 @@ export function RecommendationCard({ rec }: { rec: Recommendation }) {
           <ul className="mt-2 space-y-1.5 text-sm">
             {rec.whatWouldChangeThis.map((w) => (
               <li key={w} className="leading-relaxed">
-                {w}
+                {smartQuotes(w)}
               </li>
             ))}
           </ul>

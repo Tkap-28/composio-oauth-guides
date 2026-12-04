@@ -7,7 +7,7 @@ import { OAuthExplainer } from "@/app/components/OAuthExplainer";
 import { ShareBar } from "@/app/components/ShareBar";
 import { agentChecklist, formValuesFor, guideMarkdown, URL_PLACEHOLDER } from "@/lib/markdown";
 import { EVIDENCE_STYLE, EvidenceChip, EvidenceTypeChip } from "@/app/components/EvidenceChip";
-import { Card, ConfidenceBadge, OwnerTag, Section } from "@/app/components/ui";
+import { Card, ConfidenceBadge, DifficultyMeter, OwnerTag, Section } from "@/app/components/ui";
 import { formatDays, formatMinutes } from "@/lib/format";
 import { parseIntake } from "@/lib/intake";
 import { io } from "next/cache";
@@ -114,7 +114,7 @@ function GuideBody({ guide, query }: { guide: Guide; query: Record<string, strin
         </Section>
       </aside>
 
-      <div className="min-w-0 space-y-12">
+      <div className="min-w-0 space-y-16">
         {/* Recommendation */}
         <div className="space-y-3">
           <RecommendationCard rec={rec} />
@@ -127,11 +127,15 @@ function GuideBody({ guide, query }: { guide: Guide; query: Record<string, strin
             <dl className="grid grid-cols-2 gap-4 sm:grid-cols-4">
               <div>
                 <dt className="text-xs text-zinc-500">Difficulty</dt>
-                <dd className="mt-1 text-lg font-semibold">
-                  {score.difficulty ? `${score.difficulty}/5` : "Unknown"}
-                </dd>
-                {score.difficulty && <DifficultyMeter level={score.difficulty} />}
-                {score.difficulty && <dd className="text-sm text-zinc-600 dark:text-zinc-400">{DIFFICULTY_LABELS[score.difficulty]}</dd>}
+                <dd className="mt-1 text-lg font-semibold">{score.difficulty ? `${score.difficulty}/5` : "Unknown"}</dd>
+                {score.difficulty && (
+                  <dd className="mt-1">
+                    <DifficultyMeter level={score.difficulty} />
+                  </dd>
+                )}
+                {score.difficulty && (
+                  <dd className="text-sm text-zinc-600 dark:text-zinc-400">{DIFFICULTY_LABELS[score.difficulty]}</dd>
+                )}
               </div>
               <div>
                 <dt className="text-xs text-zinc-500">Your hands-on time</dt>
@@ -149,8 +153,8 @@ function GuideBody({ guide, query }: { guide: Guide; query: Record<string, strin
               </div>
             </dl>
             <p className="mt-3 text-xs text-zinc-500">
-              This is for registering your own {guide.appName} app. Difficulty and times are calculated by fixed rules
-              from the hurdles below, not written by an AI.
+              This is for registering your own {guide.appName} app. Difficulty and times are calculated by fixed rules from the
+              hurdles below, not written by an AI.
             </p>
 
             <div className="mt-5 border-t border-zinc-200 pt-4 dark:border-zinc-800">
@@ -228,9 +232,9 @@ function GuideBody({ guide, query }: { guide: Guide; query: Record<string, strin
             </p>
             {c.managedOAuth === true && (
               <p className="mt-2 text-sm text-zinc-700 dark:text-zinc-300">
-                With Composio&apos;s managed app you don&apos;t register anything with {guide.appName}; your users
-                connect through Composio&apos;s app and see Composio&apos;s name on the consent screen. The plan above
-                already checks whether it covers what your agent needs to do.
+                With Composio&apos;s managed app you don&apos;t register anything with {guide.appName}; your users connect through
+                Composio&apos;s app and see Composio&apos;s name on the consent screen. The plan above already checks whether it
+                covers what your agent needs to do.
               </p>
             )}
             {c.managedScopes && (
@@ -262,7 +266,10 @@ function GuideBody({ guide, query }: { guide: Guide; query: Record<string, strin
         <Section id="prerequisites" title="Before you start">
           <ul className="space-y-2">
             {guide.prerequisites.map((p, i) => (
-              <li key={i} className="flex gap-3 rounded-lg border border-zinc-200 bg-white p-3 text-sm dark:border-zinc-800 dark:bg-zinc-900">
+              <li
+                key={i}
+                className="flex gap-3 rounded-lg border border-zinc-200 bg-white p-3 text-sm dark:border-zinc-800 dark:bg-zinc-900"
+              >
                 <span aria-hidden className="mt-0.5 h-4 w-4 shrink-0 rounded border border-zinc-400" />
                 <span className="leading-relaxed">
                   {p.text} <EvidenceChip evidence={p.evidence} />
@@ -300,7 +307,10 @@ function GuideBody({ guide, query }: { guide: Guide; query: Record<string, strin
                   {formValuesFor(s.formValues, path.id).length > 0 && (
                     <ul className="mt-3 space-y-2">
                       {formValuesFor(s.formValues, path.id).map((f) => (
-                        <li key={f.field} className="flex items-start justify-between gap-3 rounded-md bg-zinc-50 p-2 dark:bg-zinc-800/60">
+                        <li
+                          key={f.field}
+                          className="flex items-start justify-between gap-3 rounded-md bg-zinc-50 p-2 dark:bg-zinc-800/60"
+                        >
                           <div className="min-w-0 text-sm">
                             <p className="text-xs text-zinc-500">{f.field}</p>
                             <code className="break-all text-xs">{f.value}</code>
@@ -340,7 +350,11 @@ function GuideBody({ guide, query }: { guide: Guide; query: Record<string, strin
         </Section>
 
         {/* Unknowns */}
-        <Section id="unknowns" title="What we couldn't confirm" intro="Open questions that could change your plan. Ask before you rely on them.">
+        <Section
+          id="unknowns"
+          title="What we couldn't confirm"
+          intro="Open questions that could change your plan. Ask before you rely on them."
+        >
           <ul className="space-y-3">
             {guide.unknowns.map((u, i) => (
               <li key={i}>
@@ -356,8 +370,9 @@ function GuideBody({ guide, query }: { guide: Guide; query: Record<string, strin
           {guide.supportEmailDraft && (
             <Card className="mt-4">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <p className="text-sm font-semibold">
-                  🤖 Drafted question for {guide.supportEmailDraft.channel} <span className="font-normal text-zinc-500">· 👤 you send it</span>
+                <p className="min-w-0 text-sm font-semibold [overflow-wrap:anywhere]">
+                  🤖 Drafted question for {guide.supportEmailDraft.channel}{" "}
+                  <span className="font-normal text-zinc-500">· 👤 you send it</span>
                 </p>
                 <CopyButton
                   label="Copy email"
@@ -365,7 +380,7 @@ function GuideBody({ guide, query }: { guide: Guide; query: Record<string, strin
                 />
               </div>
               <p className="mt-3 text-sm font-medium">Subject: {guide.supportEmailDraft.subject}</p>
-              <pre className="mt-2 whitespace-pre-wrap rounded-md bg-zinc-50 p-3 font-sans text-sm text-zinc-700 dark:bg-zinc-800/60 dark:text-zinc-300">
+              <pre className="mt-2 whitespace-pre-wrap break-words [overflow-wrap:anywhere] rounded-md bg-zinc-50 p-3 font-sans text-sm text-zinc-700 dark:bg-zinc-800/60 dark:text-zinc-300">
                 {guide.supportEmailDraft.body}
               </pre>
             </Card>
@@ -373,32 +388,40 @@ function GuideBody({ guide, query }: { guide: Guide; query: Record<string, strin
         </Section>
 
         {/* Probes and sources */}
-        <Section id="sources" title="What we checked" intro="Live checks we ran ourselves, then every source this guide relies on.">
+        <Section
+          id="sources"
+          title="What we checked"
+          intro="Live checks we ran ourselves, then every source this guide relies on."
+        >
           <Card>
-            <p className="text-sm font-semibold">Live checks</p>
-            <ul className="mt-2 space-y-2 text-sm">
-              {guide.probes.map((p, i) => (
-                <li key={i}>
-                  <code className="break-all text-xs">{p.check}</code>
-                  <p className="text-zinc-700 dark:text-zinc-300">{p.result}</p>
-                  <p className="text-xs text-zinc-500">{p.at}</p>
-                </li>
-              ))}
-            </ul>
+            <details>
+              <summary className="cursor-pointer text-sm font-semibold">Live checks ({guide.probes.length})</summary>
+              <ul className="mt-3 space-y-3 text-sm">
+                {guide.probes.map((p, i) => (
+                  <li key={i}>
+                    <code className="break-all text-xs">{p.check}</code>
+                    <p className="text-zinc-700 dark:text-zinc-300">{p.result}</p>
+                    <p className="text-xs text-zinc-500">{p.at}</p>
+                  </li>
+                ))}
+              </ul>
+            </details>
           </Card>
           <Card className="mt-4">
-            <p className="text-sm font-semibold">Sources</p>
-            <ul className="mt-2 space-y-2 text-sm">
-              {guide.sources.map((s) => (
-                <li key={s.url} className="flex flex-wrap items-center gap-2">
-                  <EvidenceTypeChip type={s.type} />
-                  <a href={s.url} target="_blank" rel="noreferrer" className="underline">
-                    {s.title}
-                  </a>
-                  <span className="text-xs text-zinc-500">checked {s.checkedAt}</span>
-                </li>
-              ))}
-            </ul>
+            <details>
+              <summary className="cursor-pointer text-sm font-semibold">Sources ({guide.sources.length})</summary>
+              <ul className="mt-3 space-y-2 text-sm">
+                {guide.sources.map((s) => (
+                  <li key={s.url} className="flex flex-wrap items-center gap-2">
+                    <EvidenceTypeChip type={s.type} />
+                    <a href={s.url} target="_blank" rel="noreferrer" className="underline">
+                      {s.title}
+                    </a>
+                    <span className="text-xs text-zinc-500">checked {s.checkedAt}</span>
+                  </li>
+                ))}
+              </ul>
+            </details>
           </Card>
           <div className="mt-4 flex flex-wrap gap-x-4 gap-y-2 text-xs text-zinc-600 dark:text-zinc-400">
             {(Object.keys(EVIDENCE_STYLE) as EvidenceType[]).map((t) => (
@@ -422,19 +445,6 @@ function articleFor(name: string): "a" | "an" {
 }
 
 /** Five small bars, filled up to the level: readable at a glance and in greyscale. */
-function DifficultyMeter({ level }: { level: number }) {
-  return (
-    <dd className="mt-1 flex gap-1" aria-hidden>
-      {[1, 2, 3, 4, 5].map((n) => (
-        <span
-          key={n}
-          className={`h-1.5 w-5 rounded-full ${n <= level ? "bg-zinc-800 dark:bg-zinc-200" : "bg-zinc-200 dark:bg-zinc-700"}`}
-        />
-      ))}
-    </dd>
-  );
-}
-
 function GuideHeader({ guide }: { guide: Guide }) {
   return (
     <header className="max-w-3xl">
@@ -448,8 +458,8 @@ function GuideHeader({ guide }: { guide: Guide }) {
         Getting {articleFor(guide.appName)} {guide.appName} OAuth app ready for your agent
       </h1>
       <p className="mt-3 text-zinc-600 dark:text-zinc-400">
-        How hard it is, how long it takes (your work vs. waiting for approval), what can block you, and what an
-        agent can do for you. Answer a few questions to get a plan for your situation.
+        How hard it is, how long it takes (your work vs. waiting for approval), what can block you, and what an agent can do for
+        you. Answer a few questions to get a plan for your situation.
       </p>
       <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-zinc-500">
         <span
@@ -479,7 +489,9 @@ function GuideHeader({ guide }: { guide: Guide }) {
         {(Object.keys(EVIDENCE_STYLE) as EvidenceType[]).map((t) => (
           <EvidenceTypeChip key={t} type={t} />
         ))}
-        <a href="#sources" className="underline">key and sources</a>
+        <a href="#sources" className="underline">
+          key and sources
+        </a>
       </p>
       <nav aria-label="On this page" className="mt-3 flex flex-wrap gap-x-3 gap-y-1 text-sm print:hidden">
         {[
@@ -491,7 +503,11 @@ function GuideHeader({ guide }: { guide: Guide }) {
           ["unknowns", "Unknowns"],
           ["sources", "Sources"],
         ].map(([id, label]) => (
-          <a key={id} href={`#${id}`} className="text-zinc-600 underline decoration-zinc-300 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100">
+          <a
+            key={id}
+            href={`#${id}`}
+            className="text-zinc-600 underline decoration-zinc-300 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100"
+          >
             {label}
           </a>
         ))}
