@@ -7,7 +7,9 @@ import { EVIDENCE_STYLE, EvidenceChip, EvidenceTypeChip } from "@/app/components
 import { Card, ConfidenceBadge, OwnerTag, Section } from "@/app/components/ui";
 import { formatDays, formatMinutes } from "@/lib/format";
 import { parseIntake } from "@/lib/intake";
+import { io } from "next/cache";
 import { getLibraryGuide, LIBRARY_SLUGS } from "@/lib/library";
+import { loadGuide } from "@/lib/storage";
 import { recommend } from "@/lib/recommend";
 import type { EvidenceType, Guide } from "@/lib/schema";
 import { GATE_DEFAULTS } from "@/lib/gate-defaults";
@@ -15,13 +17,25 @@ import { DIFFICULTY_LABELS, scorePath } from "@/lib/score";
 import { Intake } from "./Intake";
 import { RecommendationCard } from "./RecommendationCard";
 
+/**
+ * Library guides ship with the build, so they can be prerendered. Generated
+ * guides live in Blob and change when regenerated: `io()` tells Next.js to
+ * read them at request time (Next.js 16 Cache Components).
+ */
+async function readGuide(slug: string): Promise<Guide | undefined> {
+  const library = getLibraryGuide(slug);
+  if (library) return library;
+  await io();
+  return loadGuide(slug);
+}
+
 export function generateStaticParams() {
   return LIBRARY_SLUGS.map((slug) => ({ slug }));
 }
 
 export async function generateMetadata(props: PageProps<"/guides/[slug]">): Promise<Metadata> {
   const { slug } = await props.params;
-  const guide = getLibraryGuide(slug);
+  const guide = await readGuide(slug);
   if (!guide) return {};
   return {
     title: `${guide.appName} OAuth app: how hard, how long · OAuth Readiness Guides`,
@@ -66,7 +80,7 @@ async function GuideContent({
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   const { slug } = await params;
-  const guide = getLibraryGuide(slug);
+  const guide = await readGuide(slug);
   if (!guide) notFound();
   return (
     <div className="space-y-10">
@@ -409,13 +423,50 @@ function GuideHeader({ guide }: { guide: Guide }) {
         >
           {guide.status === "human_verified" ? "Human-verified" : "Agent-researched · not yet human-verified"}
         </span>
-        <span>Researched {guide.generatedAt}</span>
+        <span>Researched {guide.generatedAt.slice(0, 10)}</span>
         {guide.developerDocsUrl && (
           <a href={guide.developerDocsUrl} target="_blank" rel="noreferrer" className="underline">
             {guide.appName} developer docs ↗
           </a>
         )}
       </div>
+      {guide.task && (
+        <p className="mt-3 text-sm text-zinc-700 dark:text-zinc-300">
+          Researched for an agent that will: <span className="font-medium">“{guide.task}”</span>
+        </p>
+      )}
+      <HowMade guide={guide} />
+      {guide.status === "agent_generated" && guide.generation && (
+        <a
+          href={`/generate?${new URLSearchParams({ app: guide.appName, ...(guide.task ? { task: guide.task } : {}), regenerate: "1" })}`}
+          className="mt-2 inline-block text-xs font-medium underline"
+        >
+          Research it again (uses one of today&apos;s live generations)
+        </a>
+      )}
     </header>
+  );
+}
+
+/** For agent-generated guides: fact-check result and what the research cost. */
+function HowMade({ guide }: { guide: Guide }) {
+  const v = guide.verification;
+  const g = guide.generation;
+  if (!v && !g) return null;
+  return (
+    <p className="mt-2 text-xs text-zinc-500">
+      {v && (
+        <>
+          Fact-checked against the cited pages: {v.supported} supported, {v.partly ?? 0} partly, {v.downgraded} downgraded
+          {v.couldNotCheck ? `, ${v.couldNotCheck} not re-checked` : ""}.{" "}
+        </>
+      )}
+      {g && (
+        <>
+          Researched live by {g.model} in about {Math.max(1, Math.round(g.durationSeconds / 60))} min ({g.webSearches} searches,{" "}
+          {g.webFetches} pages read, about ${g.estimatedCostUsd.toFixed(2)}).
+        </>
+      )}
+    </p>
   );
 }

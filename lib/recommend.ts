@@ -128,13 +128,21 @@ function recommendCore(guide: Guide, intake: Intake): Core {
       .filter((s) => !managed.includes(s.name) && !(s.satisfiedBy ?? []).some((b) => managed.includes(b)))
       .map((s) => s.name);
   };
-  /** Composio's managed app can serve this path for this developer. */
+  /**
+   * Composio's managed app can serve this path for this developer: Composio
+   * manages OAuth, branding doesn't matter, and the managed app either covers
+   * the path's scopes or we don't know its scopes (then the plan says "try it
+   * and check" rather than skipping managed: Composio's docs often don't list
+   * them, and "you don't need your own app yet" is the most valuable answer).
+   */
   const managedServes = (p: Path) => {
     const missing = missingFor(p);
-    return c.managedOAuth === true && missing !== undefined && missing.length === 0 && !intake.needsOwnBrandOnConsent;
+    return c.managedOAuth === true && (missing === undefined || missing.length === 0) && !intake.needsOwnBrandOnConsent;
   };
   const missingScopes = missingFor(path);
   const managedUsable = managedServes(path);
+  const coverageUnknown = c.managedOAuth === true && missingScopes === undefined;
+  const scopeList = (p: Path) => listJoin(p.scopes.map((s) => s.name)) || "the permissions you need";
 
   /**
    * When the managed app covers a scope only through a broader one (e.g. full
@@ -157,9 +165,7 @@ function recommendCore(guide: Guide, intake: Intake): Core {
       alternativesConsidered.push({ option, whyNot: `Composio doesn't manage OAuth for ${app}, so you need your own app.` });
     else if (c.managedOAuth === "unknown")
       alternativesConsidered.push({ option, whyNot: `We couldn't confirm whether Composio manages OAuth for ${app}, so plan for your own app.` });
-    else if (missingScopes === undefined)
-      alternativesConsidered.push({ option, whyNot: `We don't know which permissions Composio's managed ${app} app requests, so we can't confirm it covers this use case.` });
-    else if (missingScopes.length > 0)
+    else if (missingScopes !== undefined && missingScopes.length > 0)
       alternativesConsidered.push({ option, whyNot: `It doesn't request ${listJoin(missingScopes)}, which this use case needs.` });
     else
       alternativesConsidered.push({ option, whyNot: "Its consent screen shows Composio's name, and you need your own brand there." });
@@ -212,12 +218,17 @@ function recommendCore(guide: Guide, intake: Intake): Core {
   };
 
   /* Rule 7: name the switch triggers. */
+  // Guide text may be full sentences ("You want X."); make each one a clause that reads after "when".
+  const asClause = (s: string) => {
+    const t = s.trim().replace(/[.;]+$/, "");
+    return /^[A-Z][a-z]/.test(t) ? t[0].toLowerCase() + t.slice(1) : t;
+  };
   const switchStage = (): Stage => {
     const own = c.whenToBringYourOwn.length > 0;
     return {
       when: "later",
       action: `Move to your own ${app} app.`,
-      trigger: `when ${listJoin(own ? c.whenToBringYourOwn : DEFAULT_SWITCH_SIGNALS, "or")}`,
+      trigger: `when ${listJoin((own ? c.whenToBringYourOwn : DEFAULT_SWITCH_SIGNALS).map(asClause), "or")}`,
       owner: "human",
       evidence: own ? cEvidence : reasoning("General signals for outgrowing a shared OAuth app; not specific to this provider."),
     };
@@ -247,16 +258,31 @@ function recommendCore(guide: Guide, intake: Intake): Core {
     ownAppInPlan = false;
     confidences.length = 0;
     confidences.push(evidenceConfidence(c.evidence.map((e) => e.type)));
-    stages.push({
-      when: "now",
-      action: `Launch on Composio's managed ${app} app. There's nothing to register; users will see Composio's name on the consent screen.${broaderNote(path)}`,
-      owner: "either",
-      evidence: cEvidence,
-    });
-    why.push({
-      text: `Composio already manages OAuth for ${app}, and its managed app requests the permissions this use case needs.`,
-      evidence: cEvidence,
-    });
+    if (coverageUnknown) {
+      // We know Composio manages OAuth, not which permissions its app requests: a 2-minute check settles it.
+      confidences.push("medium");
+      stages.push({
+        when: "now",
+        action: `Connect a test account through Composio's managed ${app} app and check that it grants ${scopeList(path)}. Composio's docs don't list the permissions it requests. If it does, launch on it: there's nothing to register, and users will see Composio's name on the consent screen.`,
+        owner: "either",
+        evidence: cEvidence,
+      });
+      why.push({
+        text: `Composio manages OAuth for ${app}, but its docs don't say which permissions its managed app requests, so check it covers this use case before you rely on it.`,
+        evidence: cEvidence,
+      });
+    } else {
+      stages.push({
+        when: "now",
+        action: `Launch on Composio's managed ${app} app. There's nothing to register; users will see Composio's name on the consent screen.${broaderNote(path)}`,
+        owner: "either",
+        evidence: cEvidence,
+      });
+      why.push({
+        text: `Composio already manages OAuth for ${app}, and its managed app requests the permissions this use case needs.`,
+        evidence: cEvidence,
+      });
+    }
     if (broaderNote(path))
       alternativesConsidered.push({
         option: `Your own ${app} app with only the permissions you need`,
@@ -281,10 +307,12 @@ function recommendCore(guide: Guide, intake: Intake): Core {
           ? `About ${formatMinutes(handsOn)} of hands-on work and ${formatDays(wait)} of waiting before launch, with no benefit yet.`
           : `About ${formatMinutes(handsOn)} of hands-on work with no benefit until you hit one of the switch signals.`,
     });
-    headline =
-      scaleUp && wait.maxDays > 0
+    headline = coverageUnknown
+      ? `Try Composio's managed ${app} app first; check it grants the permissions you need, and if it does you don't need your own app yet.`
+      : scaleUp && wait.maxDays > 0
         ? `Launch on Composio's managed ${app} app now, and start your own app's review in parallel.`
         : `Launch on Composio's managed ${app} app now; you don't need your own app yet.`;
+    if (coverageUnknown && scaleUp && wait.maxDays > 0) headline += " Start your own app's review in parallel.";
   } else if (internalUsable && internal) {
     /* Rule 3: internal shortcut. */
     confidences.push(evidenceConfidence([internal.evidence.type]));

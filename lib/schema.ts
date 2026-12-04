@@ -206,6 +206,29 @@ export const Guide = z.object({
     .object({ channel: z.string(), subject: z.string(), body: z.string() })
     .optional(),
   probes: z.array(z.object({ check: z.string(), result: z.string(), at: z.string() })), // live checks actually run
+  /** What the developer said their agent should do, if they described it (live generation). */
+  task: z.string().optional(),
+  /** Result of the separate fact-checking pass (live generation). */
+  verification: z
+    .object({
+      checkedClaims: z.number().int().min(0),
+      supported: z.number().int().min(0),
+      partly: z.number().int().min(0).optional(),
+      downgraded: z.number().int().min(0),
+      couldNotCheck: z.number().int().min(0),
+      at: z.string(),
+    })
+    .optional(),
+  /** How this guide was generated: model, time and estimated cost (live generation). */
+  generation: z
+    .object({
+      model: z.string(),
+      durationSeconds: z.number().min(0),
+      estimatedCostUsd: z.number().min(0),
+      webSearches: z.number().int().min(0),
+      webFetches: z.number().int().min(0),
+    })
+    .optional(),
   sources: z.array(
     z.object({ url: z.url(), title: z.string(), checkedAt: z.iso.date(), type: EvidenceType }),
   ),

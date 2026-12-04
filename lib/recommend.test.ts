@@ -98,11 +98,14 @@ describe("rule 2: managed first", () => {
     expect(r.alternativesConsidered[0].whyNot).toMatch(/your own brand/);
   });
 
-  it("does not claim managed covers the path when the managed scopes are unknown", () => {
+  it("when the managed app's permissions are unknown, says try-and-check instead of claiming coverage or skipping managed", () => {
     const g = makeGuide({ composio: { managedOAuth: true, whenToBringYourOwn: [], evidence: [ev()] } });
     const r = recommend(g, intake(g));
-    expect(r.headline).not.toMatch(/managed/);
-    expect(r.alternativesConsidered[0].whyNot).toMatch(/don't know which permissions/);
+    expect(r.headline).toMatch(/^Try Composio's managed Mailbox app first; check it grants/);
+    expect(r.headline).not.toMatch(/requests the permissions/);
+    expect(r.stages[0].action).toMatch(/check that it grants mail\.send/);
+    expect(r.confidence).toBe("medium"); // never "high" on an unchecked assumption
+    expect(r.alternativesConsidered.some((a) => a.option === "Register your own Mailbox app first")).toBe(true);
   });
 
   it("names the missing permission when managed doesn't request it", () => {
@@ -164,6 +167,15 @@ describe("rule 7: name the switch triggers", () => {
     const later = stagesAt(recommend(g, intake(g)), "later")[0];
     expect(later.trigger).toBe("when you need more than 10 req/s");
     expect(later.evidence.type).toBe("official_docs");
+  });
+
+  it("turns full-sentence reasons into clauses that read after 'when'", () => {
+    const g = makeGuide({
+      composio: { ...makeGuide().composio, whenToBringYourOwn: ["You want your own app name.", "You need a dedicated quota."] },
+    });
+    expect(stagesAt(recommend(g, intake(g)), "later")[0].trigger).toBe(
+      "when you want your own app name or you need a dedicated quota",
+    );
   });
 });
 
