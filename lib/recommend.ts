@@ -74,6 +74,9 @@ function listJoin(items: string[], conj: "and" | "or" = "and"): string {
 
 const WHEN_ORDER: Stage["when"][] = ["now", "in_parallel", "later"];
 
+/** Gates where the provider reviews or approves something (as opposed to sign-up, forms or payment). */
+const APPROVAL_GATES: PathGate["gate"][] = ["app_review", "security_assessment", "business_verification", "partner_program"];
+
 function capFits(launchUsers: Intake["launchUsers"], cap: number): boolean {
   if (launchUsers === "under_100") return cap >= 100;
   if (launchUsers === "100_to_1000") return cap >= 1000;
@@ -393,10 +396,14 @@ function recommendCore(guide: Guide, intake: Intake): Core {
         option: `Launch with "${lighter.p.label}" first`,
         whyNot: "Your deadline is flexible, so you can wait for full approval. Pick this if you need to launch sooner.",
       });
+    // Only call it "waiting for approval" when the provider actually reviews something.
+    const reviewed = path.gates.some(
+      (g) => APPROVAL_GATES.includes(g.gate) || (g.gate === "paid_access" && g.requiresApproval),
+    );
     headline =
       wait.maxDays > 0
-        ? `Register your own ${app} app now: about ${formatMinutes(handsOn)} of hands-on work, then ${formatDays(wait)} of waiting for approval.`
-        : `Register your own ${app} app now: about ${formatMinutes(handsOn)} of hands-on work and no approval wait.`;
+        ? `Register your own ${app} app now: about ${formatMinutes(handsOn)} of hands-on work, then ${formatDays(wait)} of waiting${reviewed ? " for approval" : ""}.`
+        : `Register your own ${app} app now: about ${formatMinutes(handsOn)} of hands-on work${reviewed ? "" : " and no review"}.`;
   }
 
   /* Rule 5: test-mode pilot ------------------------------------------ */

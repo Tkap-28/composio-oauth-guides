@@ -36,8 +36,10 @@ export const GATE_DEFAULTS: Record<Gate, GateDefault> = {
     label: "Developer account",
     level: 2,
     handsOn: { minMinutes: 10, maxMinutes: 30 },
-    wait: { minDays: 0, maxDays: 1, typicalDays: 0 },
-    evidence: inferred("Creating a separate developer account, sandbox or workspace is usually instant, occasionally needs email confirmation."),
+    // No wait by default: signing up is instant (an email confirmation takes minutes, not days).
+    // A provider that reviews developer accounts should say so, and research sets the figure.
+    wait: { minDays: 0, maxDays: 0, typicalDays: 0 },
+    evidence: inferred("Creating a separate developer account, sandbox or workspace is usually instant; an email confirmation takes minutes."),
   },
   app_review: {
     label: "App review",

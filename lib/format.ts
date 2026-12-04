@@ -31,6 +31,6 @@ export function formatMinutes(r: MinuteRange): string {
   if (max < 60) return min === max ? `${min} min` : `${min}–${max} min`;
   // nearest half hour for short ranges, whole hours once it's 10+ hours
   const h = (m: number) => (max >= 600 ? Math.round(m / 60) : Math.round((m / 60) * 2) / 2);
-  if (min < 60) return `${min} min – ${h(max)} hours`;
+  if (min < 60) return `${min} min – ${h(max)} hour${h(max) === 1 ? "" : "s"}`;
   return range(h(min), h(max), "hour");
 }

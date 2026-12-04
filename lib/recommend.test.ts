@@ -303,6 +303,36 @@ describe("rule 1: blockers first", () => {
   });
 });
 
+describe("no invented approval waits (Xero live run)", () => {
+  const noManaged = () => makeGuide({ composio: { managedOAuth: false, whenToBringYourOwn: [], evidence: [ev()] } });
+
+  it("signing up for a developer account adds no wait, and nothing is 'waiting for approval'", () => {
+    const g = noManaged();
+    g.paths[0].gates = [
+      { gate: "developer_account", detail: "Free developer login.", evidence: ev() },
+      { gate: "self_serve", detail: "Create the app.", evidence: ev() },
+    ];
+    const r = recommend(g, intake(g));
+    expect(r.headline).toMatch(/hands-on work and no review\.$/);
+    expect(r.stages.some((s) => s.action.includes("so the clock starts"))).toBe(false);
+  });
+
+  it("a wait with no review step isn't called 'waiting for approval'", () => {
+    const g = noManaged();
+    g.paths[0].gates = [
+      { gate: "developer_account", detail: "Account check.", evidence: ev(), time: { wait: { minDays: 1, maxDays: 2 }, evidence: ev() } },
+    ];
+    const h = recommend(g, intake(g)).headline;
+    expect(h).toMatch(/then 1–2 days of waiting\.$/);
+    expect(h).not.toMatch(/approval/);
+  });
+
+  it("a real review still says 'waiting for approval'", () => {
+    const g = noManaged();
+    expect(recommend(g, intake(g, { launchUsers: "over_1000" })).headline).toMatch(/of waiting for approval\.$/);
+  });
+});
+
 describe("honest fallbacks", () => {
   it("says it couldn't confirm the requirements when a path has no gates", () => {
     const g = makeGuide({ composio: { managedOAuth: false, whenToBringYourOwn: [], evidence: [ev()] } });
@@ -366,6 +396,7 @@ describe("format", () => {
     [{ minMinutes: 5, maxMinutes: 15 }, "5–15 min"],
     [{ minMinutes: 60, maxMinutes: 240 }, "1–4 hours"],
     [{ minMinutes: 20, maxMinutes: 90 }, "20 min – 1.5 hours"],
+    [{ minMinutes: 20, maxMinutes: 60 }, "20 min – 1 hour"],
     [{ minMinutes: 545, maxMinutes: 2670 }, "9–45 hours"],
   ])("formatMinutes(%j) = %s", (r, s) => expect(formatMinutes(r)).toBe(s));
 });
