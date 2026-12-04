@@ -89,9 +89,10 @@ export async function consumeGeneration(ip: string, now = Date.now()): Promise<L
   const day = utcDay(now);
   const visitor = visitorKey(ip, day);
   const limits = { perHour: PER_IP_PER_HOUR, perDay: maxPerDay() };
-  for (let attempt = 0; attempt < 5; attempt++) {
+  let decision: LimitDecision | undefined;
+  for (let attempt = 0; attempt < 4; attempt++) {
     const { state, etag } = await readCounters(day);
-    const decision = decide(state, visitor, now, limits);
+    decision = decide(state, visitor, now, limits);
     if (!decision.ok) return decision;
     try {
       await put(counterPath(day), JSON.stringify(decision.state), {
@@ -102,10 +103,23 @@ export async function consumeGeneration(ip: string, now = Date.now()): Promise<L
       });
       return decision;
     } catch (e) {
-      // Someone else wrote first (stale ETag, or the day's file was just created): re-read and retry.
-      if (e instanceof BlobPreconditionFailedError || (!etag && e instanceof Error)) continue;
-      throw e;
+      // Someone else wrote first (stale ETag, or the day's file was just created): wait, re-read, retry.
+      if (!(e instanceof BlobPreconditionFailedError || (!etag && e instanceof Error))) throw e;
+      await new Promise((r) => setTimeout(r, 300 * (attempt + 1)));
     }
   }
-  throw new Error("Couldn't record the generation after several tries.");
+  // On Vercel an ETag check can fail right after a write even with no competing
+  // request (see claimRun in lib/agent/runs.ts). The limit is a cost guard, not
+  // a security boundary, so record the count without the check rather than
+  // turning a visitor away: worst case, two simultaneous visitors share a slot.
+  if (decision?.ok) {
+    await put(counterPath(day), JSON.stringify(decision.state), {
+      access: "private",
+      contentType: "application/json",
+      addRandomSuffix: false,
+      allowOverwrite: true,
+    });
+    return decision;
+  }
+  throw new Error("Couldn't record the generation.");
 }

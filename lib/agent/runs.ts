@@ -57,9 +57,14 @@ export async function createRun(input: RunState["input"], resolved: Resolved, us
 export class RunStateError extends Error {}
 
 /**
- * Atomically move a run from `from` to `to` (e.g. "probed" -> "researching").
+ * Move a run from `from` to `to` (e.g. "probed" -> "researching"), at most once.
+ *
+ * The guarantee comes from a create-only lock file per (run, stage): only one
+ * request can create runs/<id>/<to>.lock. (An earlier version used ETag
+ * `ifMatch` on the run file; on Vercel that failed right after the previous
+ * stage's save even with no competing request, so every live run stalled.)
  * Throws RunStateError if the run doesn't exist, is in another state, or
- * another request claimed it first.
+ * another request claimed this stage first.
  */
 export async function claimRun(id: unknown, from: RunStatus, to: RunStatus): Promise<RunState> {
   if (!validId(id)) throw new RunStateError("Unknown run.");
@@ -67,13 +72,20 @@ export async function claimRun(id: unknown, from: RunStatus, to: RunStatus): Pro
   if (!found) throw new RunStateError("Unknown run.");
   if (found.run.status !== from)
     throw new RunStateError(`This run is already ${found.run.status === "failed" ? "finished with an error" : found.run.status}.`);
-  const next = { ...found.run, status: to };
   try {
-    await write(next, found.etag);
+    await put(`runs/${id}/${to}.lock`, new Date().toISOString(), {
+      access: "private",
+      contentType: "text/plain",
+      addRandomSuffix: false,
+      allowOverwrite: false,
+    });
   } catch (e) {
-    if (e instanceof BlobPreconditionFailedError) throw new RunStateError("This step is already running.");
+    if (e instanceof BlobPreconditionFailedError || (e instanceof Error && /exist/i.test(e.message)))
+      throw new RunStateError("This step is already running.");
     throw e;
   }
+  const next = { ...found.run, status: to };
+  await saveRun(next);
   return next;
 }
 
