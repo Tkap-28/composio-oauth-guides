@@ -549,15 +549,24 @@
       "formValues": [
         {
           "field": "Scope (send only)",
-          "value": "https://www.googleapis.com/auth/gmail.send"
+          "value": "https://www.googleapis.com/auth/gmail.send",
+          "pathIds": [
+            "send"
+          ]
         },
         {
           "field": "Scope (read the inbox)",
-          "value": "https://www.googleapis.com/auth/gmail.readonly"
+          "value": "https://www.googleapis.com/auth/gmail.readonly",
+          "pathIds": [
+            "read"
+          ]
         },
         {
           "field": "Scope (settings and filters)",
-          "value": "https://www.googleapis.com/auth/gmail.settings.basic"
+          "value": "https://www.googleapis.com/auth/gmail.settings.basic",
+          "pathIds": [
+            "settings"
+          ]
         }
       ],
       "url": "https://console.cloud.google.com/auth/scopes",

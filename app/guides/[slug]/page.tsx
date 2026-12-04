@@ -4,6 +4,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { CopyButton } from "@/app/components/CopyButton";
 import { OAuthExplainer } from "@/app/components/OAuthExplainer";
+import { ShareBar } from "@/app/components/ShareBar";
+import { agentChecklist, formValuesFor, guideMarkdown, URL_PLACEHOLDER } from "@/lib/markdown";
 import { EVIDENCE_STYLE, EvidenceChip, EvidenceTypeChip } from "@/app/components/EvidenceChip";
 import { Card, ConfidenceBadge, OwnerTag, Section } from "@/app/components/ui";
 import { formatDays, formatMinutes } from "@/lib/format";
@@ -98,18 +100,22 @@ function GuideBody({ guide, query }: { guide: Guide; query: Record<string, strin
   const score = scorePath(path);
   const steps = guide.steps.filter((s) => s.pathIds.includes(path.id));
   const c = guide.composio;
+  const exportInput = { guide, intake, rec, url: URL_PLACEHOLDER };
 
   return (
     <div className="space-y-10">
         {/* Intake */}
-        <Section id="your-situation" title="Your situation" intro="Takes about 30 seconds. Your answers are saved in the link, so you can share this exact plan.">
+        <Section id="your-situation" title="Your situation" intro="Takes about 30 seconds. Your answers are saved in the link, so you can share this exact plan." className="print:hidden">
           <Card>
             <Intake guide={guide} intake={intake} />
           </Card>
         </Section>
 
         {/* Recommendation */}
-        <RecommendationCard rec={rec} />
+        <div className="space-y-3">
+          <RecommendationCard rec={rec} />
+          <ShareBar markdown={guideMarkdown(exportInput)} agent={agentChecklist(exportInput)} />
+        </div>
 
         {/* Verdict */}
         <Section id="verdict" title={`At a glance: “${path.label}”`}>
@@ -286,9 +292,9 @@ function GuideBody({ guide, query }: { guide: Guide; query: Record<string, strin
                       🤖 An agent can help: {s.agentHelp}
                     </p>
                   )}
-                  {s.formValues && s.formValues.length > 0 && (
+                  {formValuesFor(s.formValues, path.id).length > 0 && (
                     <ul className="mt-3 space-y-2">
-                      {s.formValues.map((f) => (
+                      {formValuesFor(s.formValues, path.id).map((f) => (
                         <li key={f.field} className="flex items-start justify-between gap-3 rounded-md bg-zinc-50 p-2 dark:bg-zinc-800/60">
                           <div className="min-w-0 text-sm">
                             <p className="text-xs text-zinc-500">{f.field}</p>
@@ -440,10 +446,32 @@ function GuideHeader({ guide }: { guide: Guide }) {
         </p>
       )}
       <HowMade guide={guide} />
+      <p className="mt-3 flex flex-wrap items-center gap-1.5 text-xs text-zinc-500">
+        Every fact carries a label showing where it comes from:
+        {(Object.keys(EVIDENCE_STYLE) as EvidenceType[]).map((t) => (
+          <EvidenceTypeChip key={t} type={t} />
+        ))}
+        <a href="#sources" className="underline">key and sources</a>
+      </p>
+      <nav aria-label="On this page" className="mt-3 flex flex-wrap gap-x-3 gap-y-1 text-sm print:hidden">
+        {[
+          ["your-situation", "Your situation"],
+          ["verdict", "At a glance"],
+          ["own-app", "Your own app?"],
+          ["steps", "Steps"],
+          ["risks", "Risks"],
+          ["unknowns", "Unknowns"],
+          ["sources", "Sources"],
+        ].map(([id, label]) => (
+          <a key={id} href={`#${id}`} className="text-zinc-600 underline decoration-zinc-300 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100">
+            {label}
+          </a>
+        ))}
+      </nav>
       {guide.status === "agent_generated" && guide.generation && (
         <a
           href={`/generate?${new URLSearchParams({ app: guide.appName, ...(guide.task ? { task: guide.task } : {}), regenerate: "1" })}`}
-          className="mt-2 inline-block text-xs font-medium underline"
+          className="mt-2 inline-block text-xs font-medium underline print:hidden"
         >
           Research it again (uses one of today&apos;s live generations)
         </a>

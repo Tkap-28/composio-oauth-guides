@@ -24,3 +24,15 @@ body {
   color: var(--foreground);
   font-family: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
 }
+
+/* Print / PDF: plain white page, no dark-mode colours. */
+@media print {
+  :root {
+    --background: #ffffff;
+    --foreground: #171717;
+    color-scheme: light;
+  }
+  body {
+    background: #ffffff;
+  }
+}

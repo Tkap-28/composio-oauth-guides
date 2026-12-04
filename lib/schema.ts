@@ -191,7 +191,16 @@ export const Guide = z.object({
       detail: z.string(),
       owner: Owner,
       agentHelp: z.string().optional(), // what the agent can pre-fill or draft
-      formValues: z.array(z.object({ field: z.string(), value: z.string() })).optional(),
+      formValues: z
+        .array(
+          z.object({
+            field: z.string(),
+            value: z.string(),
+            /** Only show this value for these paths (e.g. the scope for one use case). Absent = all paths. */
+            pathIds: z.array(z.string()).optional(),
+          }),
+        )
+        .optional(),
       url: z.url().optional(),
       estMinutes: z.number().min(0).optional(),
       pathIds: z.array(z.string()),

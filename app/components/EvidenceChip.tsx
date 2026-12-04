@@ -4,7 +4,7 @@ export const EVIDENCE_STYLE: Record<EvidenceType, { label: string; className: st
   tested: {
     label: "Tested",
     className: "bg-emerald-50 text-emerald-800 ring-emerald-200 dark:bg-emerald-950 dark:text-emerald-200 dark:ring-emerald-800",
-    meaning: "We ran this check ourselves.",
+    meaning: "We ran this check or setup ourselves.",
   },
   official_docs: {
     label: "Official docs",

@@ -1,9 +1,21 @@
 import type { ReactNode } from "react";
 import type { Confidence, Owner } from "@/lib/schema";
 
-export function Section({ id, title, intro, children }: { id: string; title: string; intro?: string; children: ReactNode }) {
+export function Section({
+  id,
+  title,
+  intro,
+  children,
+  className = "",
+}: {
+  id: string;
+  title: string;
+  intro?: string;
+  children: ReactNode;
+  className?: string;
+}) {
   return (
-    <section id={id} className="scroll-mt-6">
+    <section id={id} className={`scroll-mt-6 ${className}`}>
       <h2 className="text-lg font-semibold tracking-tight">{title}</h2>
       {intro && <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-400">{intro}</p>}
       <div className="mt-4">{children}</div>
