@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { getLibraryGuide } from "../library";
 import { Guide } from "../schema";
-import { findToolkit, parseDirectory, toolkitFaq } from "./composio";
+import { findBroaderToolkit, findToolkit, pageNamesApp, parseDirectory, toolkitFaq } from "./composio";
 import { assembleGuide } from "./pipeline";
 import { isSafePublicUrl } from "./probes";
 import { appendTurn, completedBlocks } from "./claude";
@@ -53,6 +53,16 @@ describe("Composio directory", () => {
   it("doesn't guess from short or unlisted names", () => {
     expect(findToolkit(entries, "Zoho CRM")).toBeUndefined();
     expect(findToolkit(entries, "Go")).toBeUndefined();
+  });
+  it("offers a broader toolkit only as a candidate, confirmed by its page", () => {
+    const withZoho = [...entries, { name: "Zoho", slug: "ZOHO", managed: true }, { name: "Notion", slug: "NOTION", managed: true }];
+    expect(findBroaderToolkit(withZoho, "Zoho CRM")?.slug).toBe("ZOHO");
+    expect(findBroaderToolkit(withZoho, "Zoho")).toBeUndefined(); // exact names are findToolkit's job
+    expect(findBroaderToolkit(withZoho, "Xerox")).toBeUndefined(); // whole words only
+    const zohoPage = "# Zoho\n### How do I set up custom OAuth credentials for Zoho CRM?";
+    expect(pageNamesApp(zohoPage, "Zoho CRM")).toBe(true);
+    expect(pageNamesApp("# Notion\nConnect your Notion workspace.", "Notion Calendar")).toBe(false);
+    expect(pageNamesApp("zoho-crm setup", "Zoho CRM")).toBe(true);
   });
   it("extracts the FAQ section and drops screenshots", () => {
     const md = "# X\nintro\n## Frequently Asked Questions\nUse your own app.\n![shot](/a.webp)\nMore.\n## Tools\nlots";

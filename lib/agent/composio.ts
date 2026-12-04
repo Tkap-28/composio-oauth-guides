@@ -44,6 +44,28 @@ export function findToolkit(entries: DirectoryEntry[], appName: string): Directo
   return prefix.length === 1 ? prefix[0] : undefined;
 }
 
+/**
+ * A broader toolkit whose name starts the app name, e.g. "Zoho" for "Zoho CRM".
+ * Only a candidate: the caller accepts it if the toolkit's page names the app,
+ * so "Notion Calendar" doesn't silently become "Notion".
+ */
+export function findBroaderToolkit(entries: DirectoryEntry[], appName: string): DirectoryEntry | undefined {
+  const name = appName.trim().toLowerCase();
+  // Whole leading words only: "Zoho CRM" starts with "Zoho", "Xerox" doesn't start with "Xero".
+  return entries
+    .filter((e) => {
+      const t = e.name.toLowerCase();
+      return norm(t).length >= 4 && name.length > t.length && name.startsWith(t) && /[\s-]/.test(name[t.length]) && !/mcp$/i.test(e.slug);
+    })
+    .sort((a, b) => norm(b.name).length - norm(a.name).length)[0];
+}
+
+/** Whether a toolkit page mentions the app by name (case and spacing ignored). */
+export function pageNamesApp(md: string, appName: string): boolean {
+  const words = appName.trim().split(/\s+/).map((w) => w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
+  return new RegExp(`\\b${words.join("[\\s-]*")}\\b`, "i").test(md);
+}
+
 /** The FAQ part of a toolkit page (custom OAuth setup + default scopes), for the research agent to read. */
 export function toolkitFaq(md: string): string {
   const start = md.indexOf("## Frequently Asked Questions");
@@ -77,7 +99,20 @@ export async function checkComposio(appName: string, emit: Emit): Promise<Compos
     return { managedOAuth: "unknown", evidence: [], probes };
   }
   const entries = parseDirectory(dir.body);
-  const hit = findToolkit(entries, appName);
+  let hit = findToolkit(entries, appName);
+  let page: Awaited<ReturnType<typeof safeFetch>> | undefined;
+  let broaderNote = "";
+  if (!hit) {
+    const broader = findBroaderToolkit(entries, appName);
+    if (broader) {
+      const candidate = await safeFetch(`https://docs.composio.dev/toolkits/${broader.slug.toLowerCase()}.md`, { redirect: "follow" });
+      if (!("error" in candidate) && candidate.status === 200 && pageNamesApp(candidate.body, appName)) {
+        hit = broader;
+        page = candidate;
+        broaderNote = ` Composio's ${broader.name} toolkit page names ${appName}, so this toolkit covers it.`;
+      }
+    }
+  }
   if (!hit) {
     record(`Composio managed OAuth directory: look up "${appName}"`, `Not listed among ${entries.length} OAuth toolkits.`);
     return {
@@ -98,7 +133,7 @@ export async function checkComposio(appName: string, emit: Emit): Promise<Compos
   const toolkitUrl = `https://docs.composio.dev/toolkits/${hit.slug.toLowerCase()}`;
   record(
     `Composio managed OAuth directory: look up "${appName}"`,
-    `Found toolkit ${hit.slug} in the "${hit.managed ? "Composio-managed OAuth available" : "Bring your own OAuth app"}" list.`,
+    `Found toolkit ${hit.slug} in the "${hit.managed ? "Composio-managed OAuth available" : "Bring your own OAuth app"}" list.${broaderNote}`,
   );
   const evidence: Evidence[] = [
     {
@@ -106,12 +141,12 @@ export async function checkComposio(appName: string, emit: Emit): Promise<Compos
       url: DIRECTORY_URL,
       sourceTitle: "Composio: Managed OAuth apps",
       checkedAt: today,
-      note: `${hit.name} (${hit.slug}) is listed under "${hit.managed ? "Composio-managed OAuth available" : "Bring your own OAuth app"}".`,
+      note: `${hit.name} (${hit.slug}) is listed under "${hit.managed ? "Composio-managed OAuth available" : "Bring your own OAuth app"}".${broaderNote}`,
     },
   ];
 
   let faq: string | undefined;
-  const page = await safeFetch(`${toolkitUrl}.md`, { redirect: "follow" });
+  page ??= await safeFetch(`${toolkitUrl}.md`, { redirect: "follow" });
   if (!("error" in page) && page.status === 200) {
     faq = toolkitFaq(page.body);
     const m = page.body.match(/Composio-managed OAuth available\?\*\*\s*(Yes|No)/i);
