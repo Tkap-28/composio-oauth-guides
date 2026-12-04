@@ -280,7 +280,11 @@ short, run the job in the background and have the page poll for the result.
      stages, why, alternatives considered, "what would change this", confidence.
    - Use-case selector (tabs per path). Everything below updates for the chosen path.
    - Verdict card: difficulty, hands-on time, wait time, confidence, top 2–3 drivers.
-   - "Do you need your own app?" (Composio managed status + when to switch).
+   - "Do you need your own app?" (Composio managed status + when to switch), opening with a
+     short explainer (decision 2026-12-04): what a provider OAuth app is, how it relates to
+     the developer's integration and each user's connection, managed vs. your own app, and
+     that switching apps later means users reconnect. Sourced from Composio's docs. The home
+     page states the directory split (139 managed / 548 bring-your-own).
    - Prerequisites checklist.
    - Steps, tagged 🤖/👤, with copyable form values.
    - Risks and mitigations.
@@ -367,10 +371,13 @@ was wrong, adjust the research prompt and note the change.
 
 ## 12. Interview demo script (5 min)
 
-1. Gmail guide as a startup launching this week to customers: the recommendation says
-   "launch on managed with send-only now, start verification in parallel, defer read."
-   Change the answer to "needs read access at launch" and watch the plan and timeline jump
-   from weeks to months. (This is the core insight.)
+1. Gmail guide, "Read the inbox", a startup launching this month to customers: the plan
+   says "launch on Composio's managed Gmail app now; you don't need your own app yet"
+   (Composio's managed app already requests full mailbox access). Change one answer, "must
+   users see your own brand?" to yes, and the plan jumps to "launch send-only now, add
+   inbox reading later; it needs a security assessment (1–3 months)". Then pick "Manage
+   settings and filters" to show "Composio doesn't cover this". (Corrected 2026-12-04: the
+   original script assumed managed couldn't read the inbox; see /evidence.)
 2. `/evidence`: one claim the agent got right, one it got wrong, and how that was caught.
 3. Live: they type an app. Narrate the stages as they stream.
 4. Open the generated guide: point to the unknowns and the drafted support email.

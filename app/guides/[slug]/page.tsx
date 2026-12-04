@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { CopyButton } from "@/app/components/CopyButton";
+import { OAuthExplainer } from "@/app/components/OAuthExplainer";
 import { EVIDENCE_STYLE, EvidenceChip, EvidenceTypeChip } from "@/app/components/EvidenceChip";
 import { Card, ConfidenceBadge, OwnerTag, Section } from "@/app/components/ui";
 import { formatDays, formatMinutes } from "@/lib/format";
@@ -201,6 +202,9 @@ function GuideBody({ guide, query }: { guide: Guide; query: Record<string, strin
 
         {/* Composio */}
         <Section id="own-app" title="Do you need your own app?">
+          <div className="mb-3">
+            <OAuthExplainer appName={guide.appName} />
+          </div>
           <Card>
             <p className="text-sm">
               <span className="font-semibold">Composio-managed OAuth for {guide.appName}: </span>

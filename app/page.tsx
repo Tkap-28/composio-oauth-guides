@@ -10,6 +10,13 @@ export default function Home() {
             Adding &ldquo;Connect your account&rdquo; to an AI agent? Find out how hard it is to get your own OAuth app
             approved, how long it takes, what can block you, and what an agent can do for you.
           </p>
+          <p className="text-sm text-zinc-500">
+            Composio manages OAuth for{" "}
+            <a href="https://docs.composio.dev/toolkits/managed-auth" target="_blank" rel="noreferrer" className="underline">
+              139 apps
+            </a>
+            ; for the other 548 you need your own. Each guide tells you which, and what it takes.
+          </p>
         </header>
 
         <form action="/generate" method="get" className="space-y-3 rounded-xl border border-zinc-200 bg-white p-4 sm:p-5 dark:border-zinc-800 dark:bg-zinc-900">
