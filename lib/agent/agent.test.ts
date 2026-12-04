@@ -4,7 +4,8 @@ import { Guide } from "../schema";
 import { findToolkit, parseDirectory, toolkitFaq } from "./composio";
 import { assembleGuide } from "./pipeline";
 import { isSafePublicUrl } from "./probes";
-import { ResearchDraft } from "./research";
+import { appendTurn, completedBlocks } from "./claude";
+import { partialNotice, ResearchDraft } from "./research";
 import { applyVerdicts, extractClaims } from "./verify";
 
 describe("probe safety: only public https hostnames", () => {
@@ -160,5 +161,38 @@ describe("Composio scopes we couldn't read", () => {
       startedAt: Date.now(),
     });
     expect(g.composio.managedScopes).toBeUndefined();
+  });
+});
+
+describe("partial research: what an interrupted response may send back", () => {
+  const blocks = [
+    { type: "thinking", thinking: "", signature: "sig" },
+    { type: "server_tool_use", id: "srv_1", name: "web_search", input: { query: "a" } },
+    { type: "web_search_tool_result", tool_use_id: "srv_1", content: [] },
+    { type: "text", text: "Found the scopes page." },
+    { type: "server_tool_use", id: "srv_2", name: "web_fetch", input: { url: "https://x.dev" } }, // result never arrived
+    { type: "tool_use", id: "tu_1", name: "submit_guide", input: {} }, // half-written submit
+  ] as unknown as Parameters<typeof completedBlocks>[0];
+
+  it("keeps finished blocks and drops calls whose results never arrived", () => {
+    expect(completedBlocks(blocks).map((b) => b.type)).toEqual(["thinking", "server_tool_use", "web_search_tool_result", "text"]);
+  });
+
+  it("merges into the previous turn when the role repeats (after pause_turn)", () => {
+    const messages: Parameters<typeof appendTurn>[0] = [
+      { role: "user", content: "research X" },
+      { role: "assistant", content: [{ type: "text", text: "a" }] },
+    ];
+    appendTurn(messages, "assistant", [{ type: "text", text: "b" }]);
+    appendTurn(messages, "user", [{ type: "text", text: "wrap up" }]);
+    appendTurn(messages, "assistant", []); // nothing to add: no empty turn
+    expect(messages.map((m) => m.role)).toEqual(["user", "assistant", "user"]);
+    expect(messages[1].content).toHaveLength(2);
+  });
+
+  it("the partial-guide notice is a valid unknown", () => {
+    const n = partialNotice("2026-12-05");
+    expect(n.evidence.type).toBe("unknown");
+    expect(Guide.shape.unknowns.element.safeParse(n).success).toBe(true);
   });
 });

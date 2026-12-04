@@ -108,7 +108,20 @@ function inputSchemaOf(schema: z.ZodType): BetaTool["input_schema"] {
 
 export type FetchedSource = { url: string; title?: string };
 
-export type LoopResult<T> = { result: T; usage: Usage; fetched: FetchedSource[] };
+/** partial: research was cut short by wrapUp and the model wrote up what it had. */
+export type LoopResult<T> = { result: T; usage: Usage; fetched: FetchedSource[]; partial: boolean };
+
+/**
+ * Blocks from an interrupted response that are safe to send back: everything
+ * fully received, minus server tool calls whose results never arrived.
+ * Appending these keeps the history append-only, so thinking signatures stay valid.
+ */
+export function completedBlocks(blocks: BetaContentBlock[]): BetaContentBlock[] {
+  const resultIds = new Set(
+    blocks.filter((b) => "tool_use_id" in b).map((b) => (b as { tool_use_id: string }).tool_use_id),
+  );
+  return blocks.filter((b) => b.type !== "tool_use" && (b.type !== "server_tool_use" || resultIds.has(b.id)));
+}
 
 export async function runToolLoop<T>(opts: {
   stage: Stage;
@@ -122,6 +135,13 @@ export async function runToolLoop<T>(opts: {
   maxRequests?: number;
   /** Abort the stage after this many ms (Vercel Hobby functions stop at 300s). */
   deadlineMs?: number;
+  /**
+   * If the model is still researching after this many ms, stop it and ask it to
+   * submit what it has (gaps marked unknown), so a slow run ends in a partial
+   * answer instead of a timeout. Tools stay unchanged (changing them mid-run
+   * would invalidate the model's earlier thinking).
+   */
+  wrapUp?: { afterMs: number; message: string };
 }): Promise<LoopResult<T>> {
   const { stage, emit, submit } = opts;
   const submitTool: BetaTool = {
@@ -134,6 +154,15 @@ export async function runToolLoop<T>(opts: {
   const messages: BetaMessageParam[] = [{ role: "user", content: opts.user }];
   const abort = new AbortController();
   const timer = opts.deadlineMs ? setTimeout(() => abort.abort(), opts.deadlineMs) : undefined;
+  // Soft stop: only interrupts while the model is still researching, never once it has started submitting.
+  const wrap = new AbortController();
+  let writing = false;
+  let partial = false;
+  const wrapTimer = opts.wrapUp
+    ? setTimeout(() => {
+        if (!writing) wrap.abort();
+      }, opts.wrapUp.afterMs)
+    : undefined;
   let usage = emptyUsage();
   const fetched = new Map<string, FetchedSource>();
   let nudges = 0;
@@ -168,16 +197,29 @@ export async function runToolLoop<T>(opts: {
           betas: ["server-side-fallback-2026-07-01"],
           fallbacks: "default",
         },
-        { signal: abort.signal },
+        { signal: partial ? abort.signal : AbortSignal.any([abort.signal, wrap.signal]) },
       );
       stream.on("contentBlock", onBlock);
+      stream.on("streamEvent", (e) => {
+        if (e.type === "content_block_start" && e.content_block.type === "tool_use" && e.content_block.name === submit.name)
+          writing = true;
+      });
 
       let msg: BetaMessage;
       try {
         msg = await stream.finalMessage();
         streamRetries = 0;
       } catch (err) {
-        if (abort.signal.aborted) throw new AgentError(`Ran out of time during ${stage}.`, stage);
+        if (abort.signal.aborted) throw new AgentError(`Ran out of time during ${stage}.`, stage, true);
+        if (wrap.signal.aborted && !partial && opts.wrapUp) {
+          partial = true;
+          const snap = stream.currentMessage;
+          if (snap) usage = addUsage(usage, fromApiUsage(snap.usage));
+          emit({ type: "note", stage, text: "Taking longer than usual: writing up what was found so far. Gaps will be marked unknown." });
+          appendTurn(messages, "assistant", completedBlocks(snap?.content ?? []));
+          appendTurn(messages, "user", [{ type: "text", text: opts.wrapUp.message }]);
+          continue;
+        }
         if (err instanceof Anthropic.APIError || streamRetries++ >= 2) throw err;
         continue; // dropped connection or unparseable tool input: re-issue the turn
       }
@@ -196,7 +238,7 @@ export async function runToolLoop<T>(opts: {
         if (msg.stop_reason === "max_tokens")
           throw new AgentError("The answer was cut off (too long). Try again.", stage);
         const parsed = submit.schema.safeParse(submitted.input);
-        if (parsed.success) return { result: parsed.data, usage, fetched: [...fetched.values()] };
+        if (parsed.success) return { result: parsed.data, usage, fetched: [...fetched.values()], partial };
         if (invalidSubmits++ >= 1)
           throw new AgentError(`The model's answer didn't match the required format: ${z.prettifyError(parsed.error).slice(0, 500)}`, stage);
         emit({ type: "note", stage, text: "Answer didn't match the required format; asking the model to fix it." });
@@ -235,5 +277,16 @@ export async function runToolLoop<T>(opts: {
     throw new AgentError("The agent took too many steps without finishing.", stage);
   } finally {
     if (timer) clearTimeout(timer);
+    if (wrapTimer) clearTimeout(wrapTimer);
   }
+}
+
+/** Add content to the conversation, merging into the last turn when it has the same role (e.g. after pause_turn). */
+export function appendTurn(messages: BetaMessageParam[], role: "user" | "assistant", content: BetaMessageParam["content"] & unknown[]) {
+  if (content.length === 0) return;
+  const last = messages[messages.length - 1];
+  if (last?.role === role) {
+    const prev = typeof last.content === "string" ? [{ type: "text" as const, text: last.content }] : last.content;
+    last.content = [...prev, ...(content as typeof prev)];
+  } else messages.push({ role, content } as BetaMessageParam);
 }

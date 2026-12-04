@@ -59,10 +59,22 @@ function probeSummary(probes: Probe[]): string {
   return probes.map((p) => `- ${p.check} → ${p.result}`).join("\n") || "- none";
 }
 
+const WRAP_UP = `Time is nearly up. Stop searching and reading pages now. Call submit_guide with the complete guide, using only what you have already read. Label anything you couldn't confirm "unknown" (never guess), and put the most important open questions in unknowns.`;
+
+/** Added to a guide whose research was cut short, so readers know gaps may be from time, not from the provider. */
+export function partialNotice(today: string) {
+  return {
+    question: "Some parts of this guide may be incomplete",
+    whyItMatters:
+      "The research hit its time limit and the agent wrote up what it had read so far. Anything it couldn't confirm is marked unknown. Researching it again may fill the gaps.",
+    evidence: { type: "unknown" as const, checkedAt: today, note: "Research was cut short by the time limit." },
+  };
+}
+
 export async function research(
   input: { resolved: Resolved; composio: ComposioFacts; probes: Probe[]; task?: string },
   emit: Emit,
-): Promise<{ draft: ResearchDraft; usage: Usage; fetched: FetchedSource[] }> {
+): Promise<{ draft: ResearchDraft; usage: Usage; fetched: FetchedSource[]; partial: boolean }> {
   const { resolved, composio, probes, task } = input;
   const user = [
     `Today's date: ${new Date().toISOString().slice(0, 10)}`,
@@ -70,7 +82,9 @@ export async function research(
     resolved.developerDocsUrl ? `Developer docs: ${resolved.developerDocsUrl}` : "",
     resolved.registrationUrl ? `App registration page found so far: ${resolved.registrationUrl}` : "",
     `OAuth supported (first check): ${resolved.oauthSupported}. Other auth methods: ${resolved.authAlternatives.join(", ") || "none found"}.`,
-    task ? `What the developer's AI agent should do in this app: ${JSON.stringify(task)}` : "The developer didn't describe a specific task.",
+    task
+      ? `What the developer's AI agent should do in this app: ${JSON.stringify(task)}`
+      : "The developer didn't describe a specific task.",
     "",
     "Our live checks (no credentials):",
     probeSummary(probes),
@@ -92,7 +106,7 @@ export async function research(
     .filter((l) => l !== "")
     .join("\n");
 
-  const { result, usage, fetched } = await runToolLoop({
+  const { result, usage, fetched, partial } = await runToolLoop({
     stage: "research",
     system: SYSTEM,
     user,
@@ -108,6 +122,10 @@ export async function research(
     maxTokens: 48_000,
     maxRequests: 16,
     deadlineMs: 280_000,
+    // Normal runs stop searching by ~110 s and need ~2-2.5 min to write the guide.
+    // RESEARCH_WRAP_UP_MS lets a test run trigger the cut-off early.
+    wrapUp: { afterMs: Number(process.env.RESEARCH_WRAP_UP_MS) || 140_000, message: WRAP_UP },
   });
-  return { draft: result, usage, fetched };
+  if (partial) result.unknowns.unshift(partialNotice(new Date().toISOString().slice(0, 10)));
+  return { draft: result, usage, fetched, partial };
 }

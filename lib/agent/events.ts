@@ -18,6 +18,8 @@ export class AgentError extends Error {
   constructor(
     message: string,
     readonly stage: Stage,
+    /** The stage hit its time limit (callers may fall back to a partial result). */
+    readonly timedOut = false,
   ) {
     super(message);
     this.name = "AgentError";

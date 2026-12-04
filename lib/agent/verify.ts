@@ -7,7 +7,7 @@
 import { z } from "zod";
 import type { Evidence } from "../schema";
 import { runToolLoop, webFetchTool, type Usage } from "./claude";
-import type { Emit } from "./events";
+import { AgentError, type Emit } from "./events";
 import type { ResearchDraft } from "./research";
 
 export type Claim = { id: string; text: string; evidence: Evidence };
@@ -26,14 +26,24 @@ export function extractClaims(draft: ResearchDraft): Claim[] {
     p.gates.forEach((g, j) => {
       add(`p${i}.gate${j}`, `For "${p.label}": ${g.gate.replaceAll("_", " ")}: ${g.detail}`, g.evidence);
       if (g.time?.wait)
-        add(`p${i}.gate${j}.time`, `For "${p.label}", ${g.gate.replaceAll("_", " ")} takes ${g.time.wait.minDays}-${g.time.wait.maxDays} days`, g.time.evidence);
+        add(
+          `p${i}.gate${j}.time`,
+          `For "${p.label}", ${g.gate.replaceAll("_", " ")} takes ${g.time.wait.minDays}-${g.time.wait.maxDays} days`,
+          g.time.evidence,
+        );
     });
-    p.scopes.forEach((s, j) => add(`p${i}.scope${j}`, `Scope ${s.name} is classified "${s.tier}" and allows: ${s.why}`, s.evidence));
+    p.scopes.forEach((s, j) =>
+      add(`p${i}.scope${j}`, `Scope ${s.name} is classified "${s.tier}" and allows: ${s.why}`, s.evidence),
+    );
     p.drivers.forEach((d, j) => add(`p${i}.driver${j}`, d.text, d.evidence));
   });
   draft.oauth.evidence.forEach((e, i) => add(`oauth${i}`, `${draft.appName} OAuth support: ${draft.oauth.supported}`, e));
   draft.composio.evidence.forEach((e, i) =>
-    add(`composio${i}`, `Composio's managed ${draft.appName} app requests: ${(draft.composio.managedScopes ?? []).join(", ") || "(not stated)"}`, e),
+    add(
+      `composio${i}`,
+      `Composio's managed ${draft.appName} app requests: ${(draft.composio.managedScopes ?? []).join(", ") || "(not stated)"}`,
+      e,
+    ),
   );
   draft.prerequisites.forEach((p, i) => add(`prereq${i}`, p.text, p.evidence));
   draft.risks.forEach((r, i) => add(`risk${i}`, r.risk, r.evidence));
@@ -52,7 +62,13 @@ const Verdicts = z.object({
 });
 export type Verdicts = z.infer<typeof Verdicts>;
 
-export type VerificationSummary = { checkedClaims: number; supported: number; partly: number; downgraded: number; couldNotCheck: number };
+export type VerificationSummary = {
+  checkedClaims: number;
+  supported: number;
+  partly: number;
+  downgraded: number;
+  couldNotCheck: number;
+};
 
 /** Apply verdicts to the claims' evidence objects (mutates them in place; call on a clone). */
 export function applyVerdicts(claims: Claim[], verdicts: Verdicts["verdicts"], uncheckedIds: Set<string>): VerificationSummary {
@@ -107,21 +123,48 @@ export async function verify(
   const unchecked = new Set(claims.filter((c) => !urls.includes(c.evidence.url!)).map((c) => c.id));
 
   const user = urls
-    .map((url) => `URL: ${url}\n${byUrl.get(url)!.map((c) => `- [${c.id}] ${c.text}`).join("\n")}`)
+    .map(
+      (url) =>
+        `URL: ${url}\n${byUrl
+          .get(url)!
+          .map((c) => `- [${c.id}] ${c.text}`)
+          .join("\n")}`,
+    )
     .join("\n\n");
-  emit({ type: "note", stage: "verify", text: `Checking ${claims.length - unchecked.size} claims against ${urls.length} sources.` });
-
-  const { result, usage } = await runToolLoop({
+  emit({
+    type: "note",
     stage: "verify",
-    system: SYSTEM,
-    user,
-    tools: [webFetchTool(urls.length + 2, 15_000)],
-    submit: { name: "submit_verdicts", description: "Submit one verdict per claim id.", schema: Verdicts },
-    effort: "medium",
-    emit,
-    maxTokens: 16_000,
-    deadlineMs: 240_000,
+    text: `Checking ${claims.length - unchecked.size} claims against ${urls.length} sources.`,
   });
+
+  let loop;
+  try {
+    loop = await runToolLoop({
+      stage: "verify",
+      system: SYSTEM,
+      user,
+      tools: [webFetchTool(urls.length + 2, 15_000)],
+      submit: { name: "submit_verdicts", description: "Submit one verdict per claim id.", schema: Verdicts },
+      effort: "medium",
+      emit,
+      maxTokens: 16_000,
+      deadlineMs: 240_000,
+    });
+  } catch (e) {
+    // Fact-checking can only downgrade labels, so a guide without it is still honest:
+    // save it and say how many claims went unchecked rather than failing the whole run.
+    if (!(e instanceof AgentError && e.timedOut)) throw e;
+    emit({
+      type: "note",
+      stage: "verify",
+      text: "Fact-check ran out of time; saving the guide with these claims marked as not checked.",
+    });
+    return {
+      draft: checked,
+      summary: { checkedClaims: claims.length, supported: 0, partly: 0, downgraded: 0, couldNotCheck: claims.length },
+    };
+  }
+  const { result, usage } = loop;
   const summary = applyVerdicts(claims, result.verdicts, unchecked);
   return { draft: checked, summary, usage };
 }
