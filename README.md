@@ -92,9 +92,15 @@ Tells a developer adding "Connect your account" to an AI agent what it takes to 
 
 ## What I'd build next
 
-1. **Developers report their actual wait times back.** Guides would get more accurate with use. The same data would also rank which apps Composio should get its own managed approval for next: wait time × demand.
-2. **An MCP server,** so coding agents can query guides directly while they set up an integration.
-3. **Scheduled re-checks** of each guide's sources, to catch policy changes.
+1. **A setup agent that submits the forms and follows up.** The setup attempts already showed the pattern: the agent fills the forms, and the developer takes over only for sign-in, legal terms and the final click. Waiting for approval is the most expensive part (weeks to months), so the agent would keep it moving:
+   - **Prepare everything for review:** register the app, then draft the privacy policy, the reason for each permission, and the demo-video script Google asks for.
+   - **Hand over at the 👤 steps the guide already marks:** sign-in, accepting terms, identity or payment details, and the final "submit for review".
+   - **Follow up:** watch the review status and the reviewer's emails, draft replies for the developer to approve and send, and flag renewals such as Google's yearly security re-assessment.
+
+   It never accepts terms, pays or sends anything without the developer's approval, and it respects providers' rules on automated sign-ups. Composio could use the same agent to get its own managed apps approved for more providers.
+2. **Developers report their actual wait times back.** Guides would get more accurate with use. The same data would also rank which apps Composio should get its own managed approval for next: wait time × demand.
+3. **An MCP server,** so coding agents can query guides directly while they set up an integration.
+4. **Scheduled re-checks** of each guide's sources, to catch policy changes.
 
 ## Run it locally
 
